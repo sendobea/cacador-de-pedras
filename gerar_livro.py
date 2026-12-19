@@ -874,12 +874,12 @@ p { margin:0; }
 .fonte i { font-style:italic; }
 """
 
-FONTES = ""
-for cand in (r"C:\Users\criab\AppData\Local\Temp\claude\s\240681375801\scratchpad\fonts_inline.css",
-             "fonts_inline.css"):
-    if os.path.exists(cand):
-        FONTES = open(cand, encoding="utf-8").read()
-        break
+# As fontes ficam embutidas em base64 no proprio projeto (fonts_inline.css),
+# para o site e o livro funcionarem offline e sem depender de pasta temporaria.
+# Se o arquivo sumir, para aqui: um site sem fonte sai parecido, mas errado.
+FONTES = open("fonts_inline.css", encoding="utf-8").read()
+if FONTES.count("@font-face") < 2 or "base64" not in FONTES:
+    raise SystemExit("fonts_inline.css esta incompleto: as fontes nao seriam embutidas.")
 
 corpo = []
 for i, (cls, inner, numerar) in enumerate(P, start=1):

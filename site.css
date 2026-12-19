@@ -307,6 +307,16 @@ img.mini{width:126px;height:126px;object-fit:cover;border-radius:15px;
   font-size:calc(17px * var(--e));line-height:1.55;color:var(--cinza)}
 .mclist b{color:var(--tinta)}
 @media (max-width:620px){
+  /* topo compacto no celular: marca e "letra" na mesma linha,
+     o menu numa linha propria, com botoes menores */
+  .top{gap:8px;row-gap:9px;padding:9px 14px}
+  .brand{font-size:calc(19.5px * var(--e));gap:8px}
+  .logo{width:26px;height:26px}
+  .letra{order:2;margin-left:auto}
+  .menu{order:3;width:100%;margin-left:0;gap:5px;justify-content:center}
+  .mb{padding:5px 11px;font-size:calc(15px * var(--e));border-width:2px;border-radius:9px}
+  main{padding:20px 16px 70px}
+
   .mcrow{flex-direction:column;gap:12px}
   .mcbloco{width:64px} .mcfoto img,.mcfoto svg{width:64px;height:64px}
 }
