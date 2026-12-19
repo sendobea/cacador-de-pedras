@@ -1,10 +1,20 @@
 # -*- coding: utf-8 -*-
 """Gera o site a partir do mesmo conteudo do livro."""
 import json, runpy, sys, io, os
-import minecraft
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) or ".")
-G = runpy.run_path("conteudo.py", run_name="conteudo")
+# Este arquivo mora em gerador/. Tudo que ele le ou escreve e procurado a
+# partir da raiz do projeto, e nao da pasta de onde voce chamou o comando,
+# entao ele funciona chamado de qualquer lugar.
+AQUI = os.path.dirname(os.path.abspath(__file__))
+RAIZ = os.path.dirname(AQUI)
+
+def caminho(*partes):
+    return os.path.join(RAIZ, *partes)
+
+sys.path.insert(0, AQUI or ".")
+
+import minecraft
+G = runpy.run_path(os.path.join(AQUI, "conteudo.py"), run_name="conteudo")
 
 art, P, NUM, CORES = G["art"], G["P"], G["NUM"], G["CORES"]
 PEDRAS, MIN = G["PEDRAS"], G["MIN"]
@@ -20,8 +30,8 @@ def semente(nome):
 
 
 FOTOS = {}
-if os.path.exists("fotos.json"):
-    FOTOS = json.load(io.open("fotos.json", encoding="utf-8"))
+if os.path.exists(os.path.join(AQUI, "fotos.json")):
+    FOTOS = json.load(io.open(os.path.join(AQUI, "fotos.json"), encoding="utf-8"))
 
 DADOS = []
 for nome, grupo, (dlab, lo, hi), kind, c1, c2, cur in PEDRAS:
@@ -158,9 +168,9 @@ FIM_LISTA = _fim[:_i].rstrip() + "</div>"
 _j = _fim.index('<p class="fonte">') if '<p class="fonte">' in _fim else _fim.index('</div>', _i)
 FIM_FRASE = _fim[_i:_j].strip()
 
-CSS = io.open("site.css", encoding="utf-8").read()
-JS = io.open("site.js", encoding="utf-8").read()
-TPL = io.open("site.tpl.html", encoding="utf-8").read()
+CSS = io.open(caminho("site", "site.css"), encoding="utf-8").read()
+JS = io.open(caminho("site", "site.js"), encoding="utf-8").read()
+TPL = io.open(caminho("site", "site.tpl.html"), encoding="utf-8").read()
 
 OUT = (TPL.replace("/*@FONTES@*/", FONTES)
           .replace("/*@CSS@*/", CSS)
@@ -188,5 +198,5 @@ OUT = (TPL.replace("/*@FONTES@*/", FONTES)
 if "@FORMAS@" in OUT or "@DADOS@" in OUT or "@JS@" in OUT:
     raise SystemExit("sobrou marcador por preencher: o site sairia quebrado.")
 
-io.open("docs/index.html", "w", encoding="utf-8").write(OUT)
+io.open(caminho("docs", "index.html"), "w", encoding="utf-8").write(OUT)
 print("site gerado:", len(OUT), "bytes,", len(DADOS), "pedras")

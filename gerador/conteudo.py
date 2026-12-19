@@ -2,8 +2,10 @@
 """Conteudo do Cacador de Pedras: os textos, os desenhos, a logo e as
 cores. Quem monta o site e o gerar_site.py; este arquivo so guarda o
 que vai dentro dele, para o texto existir num lugar so."""
-"""Gera o livreto A5 'Cacador de Pedras' em HTML, pronto para virar PDF."""
 import random, html, os
+
+# As fontes moram na pasta site/, uma pasta acima desta.
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 from pedras import PEDRAS, MIN, RMG, RSD, RMT
 
 TINTA = "#241F1A"
@@ -756,6 +758,7 @@ P[SUM - 1] = (P[SUM - 1][0], sumario, False)
 # As fontes ficam embutidas em base64 no proprio projeto (fonts_inline.css),
 # para o site e o livro funcionarem offline e sem depender de pasta temporaria.
 # Se o arquivo sumir, para aqui: um site sem fonte sai parecido, mas errado.
-FONTES = open("fonts_inline.css", encoding="utf-8").read()
+FONTES = open(os.path.join(RAIZ, "site", "fonts_inline.css"),
+               encoding="utf-8").read()
 if FONTES.count("@font-face") < 2 or "base64" not in FONTES:
     raise SystemExit("fonts_inline.css esta incompleto: as fontes nao seriam embutidas.")

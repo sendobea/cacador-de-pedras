@@ -27,26 +27,49 @@ Em português, feito para um adolescente aprender sem precisar ler muito texto.
 
 ## Os arquivos
 
+O projeto tem três pastas, e cada uma guarda um tipo de coisa.
+
+```
+gerador/   os arquivos que montam o site
+site/      as peças da página
+docs/      o site pronto, que fica no ar
+```
+
+### `gerador/` — quem monta
+
 | arquivo | para que serve |
 |---|---|
-| `docs/index.html` | o site pronto: é este arquivo que fica no ar |
 | `pedras.py` | as informações das 30 pedras: família, dureza e curiosidades |
-| `minecraft.py` | os textos e as perguntas da parte do Minecraft |
 | `conteudo.py` | o que o site diz: os textos, os desenhos e as cores. Sozinho ele não faz nada |
-| `gerar_site.py` | o único que escreve: junta o conteúdo, as fotos, os jogos e o visual, e salva tudo no `docs/index.html` |
+| `minecraft.py` | os textos e as perguntas da parte do Minecraft |
+| `fotos.json` | as 30 fotos, com o autor e a licença de cada uma |
+| `gerar_site.py` | o único que escreve: junta tudo e salva no `docs/index.html` |
+
+### `site/` — as peças da página
+
+| arquivo | para que serve |
+|---|---|
 | `site.tpl.html` | a estrutura da página: onde cada pedaço fica |
 | `site.css` | as cores, os tamanhos e o visual |
 | `site.js` | os três jogos |
-| `fotos.json` | as 30 fotos, com o autor e a licença de cada uma |
 | `fonts_inline.css` | os dois tipos de letra, para funcionar sem internet |
+
+### `docs/` — o resultado
+
+| arquivo | para que serve |
+|---|---|
+| `index.html` | o site pronto: é este arquivo que fica no ar |
+
+Nada em `gerador/` e `site/` vai para o ar. Só o `docs/` vai.
 
 ## Para gerar tudo de novo
 
 ```
-python gerar_site.py
+python gerador/gerar_site.py
 ```
 
 Isso reescreve o `docs/index.html`, que é o site inteiro num arquivo só.
+Pode rodar de qualquer pasta: ele acha os arquivos sozinho.
 
 ## Créditos
 
