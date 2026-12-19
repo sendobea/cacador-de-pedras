@@ -1,57 +1,63 @@
 # Caçador de Pedras
 
-Guia visual e interativo sobre as 30 pedras de um kit de coleção de minerais e
-rochas, em português, feito para um adolescente estudar sem muito texto.
+Um guia visual sobre as 30 pedras de um kit de coleção de minerais e rochas.
+Em português, feito para um adolescente aprender sem precisar ler muito texto.
 
 **Site:** https://sendobea.github.io/cacador-de-pedras/
 
-## O que tem
+## O que tem dentro
 
-- As 30 pedras, uma a uma: foto real, desenho, escala de dureza de Mohs e quatro
-  curiosidades cada.
-- Como nascem as rochas: o ciclo, e o que são as magmáticas, sedimentares e
-  metamórficas.
-- O que tem dentro de um celular, o que tem dentro de uma casa, e por que a Terra
-  leva 400 anos para fazer 1 cm de solo.
-- Uma aba ligando as pedras de verdade aos blocos do Minecraft.
-- Três jogos de dez perguntas, com as perguntas sorteadas a cada partida.
+- As 30 pedras, uma por uma: foto de verdade, desenho, o quanto cada uma é
+  dura e quatro curiosidades.
+- Como as rochas nascem: o ciclo delas, e o que são as magmáticas, as
+  sedimentares e as metamórficas.
+- O que tem dentro de um celular, o que tem dentro de uma casa, e por que a
+  Terra leva 400 anos para fazer 1 cm de solo.
+- Uma parte ligando as pedras de verdade aos blocos do Minecraft.
+- Três jogos de dez perguntas, sorteadas de novo a cada partida.
 
-## Acessibilidade
+## Pensado para ser fácil de enxergar
 
-- Controle de tamanho da letra (A− / A+), guardado entre visitas.
-- Cada família de rocha tem uma **forma** além da cor (círculo, triângulo,
-  quadrado, losango), então o site funciona para quem não separa bem as cores.
-- O site inteiro é um arquivo só, com as fotos e as fontes embutidas: funciona
-  offline, sem internet e sem instalar nada.
+- Dá para aumentar e diminuir a letra (A− / A+), e o site lembra do tamanho
+  que você escolheu.
+- Cada família de rocha tem uma forma, não só uma cor: círculo, triângulo,
+  quadrado e losango. Assim dá para diferenciar sem depender das cores.
+- O site inteiro é um arquivo só, com as fotos e os tipos de letra guardados
+  dentro dele. Funciona sem internet e sem instalar nada.
 
 ## Os arquivos
 
-| arquivo | o que é |
+| arquivo | para que serve |
 |---|---|
-| `docs/index.html` | o site pronto (é o que o GitHub Pages publica) |
-| `pedras.py` | os dados das 30 pedras: grupo, dureza e curiosidades |
-| `gerar_livro.py` | monta o livreto para impressão (A5 e A4 duas por folha) |
-| `gerar_site.py` | monta o site a partir dos mesmos dados |
-| `minecraft.py` | a aba do Minecraft |
-| `site.tpl.html`, `site.css`, `site.js` | a casca, o estilo e os jogos |
-| `fotos.json` | as 30 fotos embutidas, com autor, licenca e link de cada uma |
-| `fonts_inline.css` | as duas fontes embutidas, para funcionar offline |
+| `docs/index.html` | o site pronto: é este arquivo que fica no ar |
+| `pedras.py` | as informações das 30 pedras: família, dureza e curiosidades |
+| `minecraft.py` | os textos e as perguntas da parte do Minecraft |
+| `gerar_site.py` | junta tudo e escreve o site |
+| `gerar_livro.py` | junta tudo e escreve o livreto para imprimir |
+| `site.tpl.html` | a estrutura da página: onde cada pedaço fica |
+| `site.css` | as cores, os tamanhos e o visual |
+| `site.js` | os três jogos |
+| `fotos.json` | as 30 fotos, com o autor e a licença de cada uma |
+| `fonts_inline.css` | os dois tipos de letra, para funcionar sem internet |
 
-## Para gerar de novo
+## Para gerar tudo de novo
 
 ```
-python gerar_livro.py      # escreve livro.html e livro_a4.html
 python gerar_site.py       # escreve docs/index.html
+python gerar_livro.py      # escreve livro.html e livro_a4.html
 ```
 
-Os PDFs do livreto saem do `livro.html` (A5) e do `livro_a4.html` (duas
-paginas por folha) imprimindo pelo navegador: Ctrl+P, destino "Salvar como
-PDF", margens nenhuma, e marcar "Graficos de fundo". Eles nao ficam no
-repositorio porque sao gerados, nao escritos.
+Os PDFs do livreto saem pelo navegador: abra o `livro.html` (uma página por
+folha) ou o `livro_a4.html` (duas por folha), aperte Ctrl+P, escolha "Salvar
+como PDF", tire as margens e marque "Gráficos de fundo". Eles não ficam
+guardados aqui porque dá para refazer a qualquer momento.
 
 ## Créditos
 
-As fotos das pedras vêm do Wikimedia Commons, cada uma com o autor e a licença
-creditados no rodapé do site. O texto foi escrito a partir do livreto que veio
-com o kit e de conteúdo comum de mineralogia e geologia; nada foi copiado
-palavra por palavra.
+As fotos das pedras vêm do Wikimedia Commons. O autor e a licença de cada uma
+aparecem no rodapé do site.
+
+O texto foi escrito a partir do livreto que veio com o kit e de conteúdo comum
+de mineralogia e geologia; nada foi copiado palavra por palavra.
+
+Feito com o apoio do Claude, da Anthropic.

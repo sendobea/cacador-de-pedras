@@ -49,7 +49,8 @@ TEXTO_FONTE = (
     '<a href="https://www.mindat.org" target="_blank" rel="noopener">Mindat</a>, que é o maior '
     'catálogo de minerais do mundo, e o site do '
     '<a href="https://www.sgb.gov.br" target="_blank" rel="noopener">Serviço Geológico do '
-    'Brasil</a>.</p></details>')
+    'Brasil</a>.</p>'
+    '<p class="credp">O site foi montado com o apoio do Claude, da Anthropic.</p></details>')
 
 
 def creditos():
