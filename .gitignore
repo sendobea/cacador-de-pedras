@@ -1,0 +1,19 @@
+# fotos originais baixadas (ja estao embutidas no site, 18 MB)
+baixadas/
+
+# folhas de contato usadas para escolher as fotos
+contato*.jpg
+contato*.py
+
+# arquivos intermediarios
+__pycache__/
+*.pyc
+livro.html
+livro_a4.html
+gerar_livro.bak.py
+
+# configuracao local do editor
+.claude/
+
+# copia pronta para enviar (identica a docs/index.html)
+Cacador de Pedras - site.html

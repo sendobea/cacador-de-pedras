@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caçador de Pedras</title>
+<meta name="claude:search" content="Guia visual interativo sobre 30 pedras, minerais e rochas de um kit de colecao, em portugues. Da para filtrar e procurar as pedras, abrir a ficha de cada uma com desenho, escala de dureza e curiosidades, ver como nascem as rochas magmaticas, sedimentares e metamorficas, e jogar um quiz de dez perguntas. Parece um livro ilustrado de geologia virado site, feito para um adolescente estudar sem muito texto.">
+<style>/*@FONTES@*/</style>
+<style>/*@CSS@*/</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <!--@LOGO@-->
+    Caçador de Pedras
+  </div>
+  <nav class="menu">
+    <button class="mb on" data-sec="home">Início</button>
+    <button class="mb" data-sec="nascem">Como nascem</button>
+    <button class="mb" data-sec="pedras">As 30 pedras</button>
+    <button class="mb" data-sec="mine">No Minecraft</button>
+    <button class="mb" data-sec="jogo">Jogo</button>
+  </nav>
+  <div class="letra">
+    <span>letra</span>
+    <button class="lb" id="lmenos" title="Diminuir a letra" aria-label="Diminuir a letra">A&minus;</button>
+    <button class="lb" id="lmais" title="Aumentar a letra" aria-label="Aumentar a letra">A+</button>
+  </div>
+</header>
+
+<main>
+
+<section id="s-home" class="sec on">
+  <div class="hero">
+    <div class="hero-t">
+      <p class="kick">MANUAL DA COLEÇÃO</p>
+      <h1>Caçador<br>de Pedras</h1>
+      <p class="hero-s">As 30 pedras do seu quadro, uma por uma: de onde vieram, do que são feitas e o que elas têm de estranho.</p>
+      <button class="cta" data-go="pedras">Ver as 30 pedras</button>
+    </div>
+    <!--@HEROART@-->
+  </div>
+
+  <div class="famrow"><!--@ATALHOS@--></div>
+
+  <section class="quote">
+    <img class="qfoto" src="/*@FOTOFRASE@*/" alt="<!--@LEGENDA@-->">
+    <div class="qtxt"><!--@FRASE@--><p class="qleg"><!--@LEGENDA@--></p></div>
+  </section>
+
+  <div class="texto"><!--@INTRO@--></div>
+  <div class="texto"><!--@FIM@--></div>
+
+  <!--@CREDITOS@-->
+</section>
+
+<section id="s-nascem" class="sec">
+  <div class="subnav"><!--@SUBNAV@--></div>
+  <div class="panes"><!--@PAINEL@--></div>
+</section>
+
+<section id="s-pedras" class="sec">
+  <div class="toolbar">
+    <div class="chips" id="chips"></div>
+    <div class="tools">
+      <input id="busca" type="search" placeholder="procurar uma pedra" autocomplete="off">
+      <select id="ordem">
+        <option value="quadro">ordem do quadro</option>
+        <option value="dureza">da mais mole para a mais dura</option>
+        <option value="az">ordem alfabética</option>
+      </select>
+    </div>
+  </div>
+  <p class="conta" id="conta"></p>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="s-mine" class="sec"><!--@MINECRAFT@--></section>
+
+<section id="s-jogo" class="sec">
+  <div class="quiz" id="quiz"></div>
+</section>
+
+</main>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" hidden>
+  <div class="ov-bg" data-fechar></div>
+  <article class="det" id="det"></article>
+</div>
+
+<script>
+const DADOS = /*@DADOS@*/;
+const MINE = /*@MINE@*/;
+const MCQ = /*@MCQ@*/;
+/*@JS@*/
+</script>
+</body>
+</html>
