@@ -17,3 +17,16 @@ gerar_livro.bak.py
 
 # copia pronta para enviar (identica a docs/index.html)
 Cacador de Pedras - site.html
+
+# PDFs: saem do livro.html pelo navegador, nao precisam ficar versionados
+*.pdf
+
+# pipeline de escolha das fotos: ja rodou, e o resultado esta em fotos.json
+# (com autor, licenca e link de cada uma). Depende da pasta baixadas/,
+# que tambem fica de fora.
+buscar_fotos.py
+alternativas.py
+preparar_fotos.py
+catalogo_fotos.json
+alternativas.json
+escolhas.json

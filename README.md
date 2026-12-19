@@ -34,7 +34,8 @@ rochas, em português, feito para um adolescente estudar sem muito texto.
 | `gerar_site.py` | monta o site a partir dos mesmos dados |
 | `minecraft.py` | a aba do Minecraft |
 | `site.tpl.html`, `site.css`, `site.js` | a casca, o estilo e os jogos |
-| `Cacador de Pedras - *.pdf` | o livreto pronto para imprimir e encadernar |
+| `fotos.json` | as 30 fotos embutidas, com autor, licenca e link de cada uma |
+| `fonts_inline.css` | as duas fontes embutidas, para funcionar offline |
 
 ## Para gerar de novo
 
@@ -43,7 +44,10 @@ python gerar_livro.py      # escreve livro.html e livro_a4.html
 python gerar_site.py       # escreve docs/index.html
 ```
 
-Os PDFs saem do `livro.html` e do `livro_a4.html` imprimindo pelo navegador.
+Os PDFs do livreto saem do `livro.html` (A5) e do `livro_a4.html` (duas
+paginas por folha) imprimindo pelo navegador: Ctrl+P, destino "Salvar como
+PDF", margens nenhuma, e marcar "Graficos de fundo". Eles nao ficam no
+repositorio porque sao gerados, nao escritos.
 
 ## Créditos
 
