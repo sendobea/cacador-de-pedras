@@ -32,8 +32,8 @@ Em português, feito para um adolescente aprender sem precisar ler muito texto.
 | `docs/index.html` | o site pronto: é este arquivo que fica no ar |
 | `pedras.py` | as informações das 30 pedras: família, dureza e curiosidades |
 | `minecraft.py` | os textos e as perguntas da parte do Minecraft |
+| `conteudo.py` | os textos, os desenhos e as cores: o que vai dentro do site |
 | `gerar_site.py` | junta tudo e escreve o site |
-| `gerar_livro.py` | junta tudo e escreve o livreto para imprimir |
 | `site.tpl.html` | a estrutura da página: onde cada pedaço fica |
 | `site.css` | as cores, os tamanhos e o visual |
 | `site.js` | os três jogos |
@@ -43,14 +43,10 @@ Em português, feito para um adolescente aprender sem precisar ler muito texto.
 ## Para gerar tudo de novo
 
 ```
-python gerar_site.py       # escreve docs/index.html
-python gerar_livro.py      # escreve livro.html e livro_a4.html
+python gerar_site.py
 ```
 
-Os PDFs do livreto saem pelo navegador: abra o `livro.html` (uma página por
-folha) ou o `livro_a4.html` (duas por folha), aperte Ctrl+P, escolha "Salvar
-como PDF", tire as margens e marque "Gráficos de fundo". Eles não ficam
-guardados aqui porque dá para refazer a qualquer momento.
+Isso reescreve o `docs/index.html`, que é o site inteiro num arquivo só.
 
 ## Créditos
 

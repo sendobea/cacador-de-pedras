@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+"""Conteudo do Cacador de Pedras: os textos, os desenhos, a logo e as
+cores. Quem monta o site e o gerar_site.py; este arquivo so guarda o
+que vai dentro dele, para o texto existir num lugar so."""
 """Gera o livreto A5 'Cacador de Pedras' em HTML, pronto para virar PDF."""
 import random, html, os
 from pedras import PEDRAS, MIN, RMG, RSD, RMT
@@ -749,130 +752,6 @@ sumario = """
 P[SUM - 1] = (P[SUM - 1][0], sumario, False)
 
 # ------------------------------------------------------------ css
-CSS = """
-@page { size: 148mm 210mm; margin: 0; }
-* { box-sizing: border-box; }
-html, body { margin:0; padding:0; background:#fff; }
-body { font-family:"Atkinson Hyperlegible", Verdana, sans-serif; color:#241F1A;
-       -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-.page { width:148mm; height:210mm; padding:14mm 11mm 13mm 16mm; position:relative;
-        page-break-after:always; break-after:page; overflow:hidden;
-        display:flex; flex-direction:column; }
-.page:last-child { page-break-after:auto; }
-h1,h2,h3,.nd,.nl,.hz,.badge,.tag,.hval,.hlab,.exlab,.dvt,.smn,.cv-top,.f7 { font-family:"Baloo 2", Verdana, sans-serif; font-weight:800; }
-p { margin:0; }
-.pg { position:absolute; bottom:7mm; right:11mm; font-size:9pt; color:#7A7066; }
-
-/* capa */
-.cover { background:#1F7A5E; color:#fff; align-items:center; justify-content:center; gap:5mm; text-align:center; padding:16mm; }
-.cv-top { font-weight:600; letter-spacing:2.5px; font-size:10pt; opacity:.9; }
-.cv-t { font-size:40pt; line-height:.98; margin:0; }
-.cv-art { width:78mm; height:auto; }
-.cv-sub { font-size:13pt; opacity:.95; }
-
-/* titulos */
-.ph { font-size:21pt; line-height:1.08; margin:0 0 2mm; }
-.sub { font-size:11pt; color:#4A4238; margin-bottom:5mm; line-height:1.4; }
-.note { font-size:10pt; color:#3A332C; margin-top:auto; border-top:1.5pt solid #CFC6B8;
-        padding-top:3mm; line-height:1.45; }
-.col { display:flex; flex-direction:column; gap:5mm; flex:1; }
-.lead { font-size:12.5pt; line-height:1.5; }
-.lead2 { font-size:11.5pt; line-height:1.5; margin-bottom:1mm; }
-
-/* mineral x rocha */
-.dual { display:flex; gap:5mm; }
-.box { flex:1; border:2.5pt solid #241F1A; border-radius:5mm; padding:4mm 3.5mm;
-       display:flex; flex-direction:column; gap:2mm; align-items:center; text-align:center; }
-.box h3 { font-size:15pt; margin:0; }
-.box p { font-size:10pt; line-height:1.4; }
-.box .eg { font-size:9.5pt; color:#4A4238; font-style:italic; }
-.mini { width:29mm; height:auto; }
-
-/* ciclo */
-.wide { width:100%; height:auto; margin-top:1mm; }
-.nd { font-size:15.5px; fill:#fff; }
-.ns { font-size:12.5px; font-family:"Atkinson Hyperlegible",sans-serif; font-weight:400; }
-.nl { font-size:13px; fill:#3A332C; font-weight:600; }
-.nf { font-size:13.5px; fill:#3A332C; font-family:"Atkinson Hyperlegible",sans-serif; }
-
-/* familias */
-.fambar { border-radius:4mm; padding:3mm 5mm; margin-bottom:4mm; }
-.fambar h2 { color:#fff; font-size:22pt; margin:0; display:flex; align-items:center; gap:3mm; }
-.mk { width:5mm; height:5mm; flex:0 0 auto; }
-.mk > * { fill:var(--c); stroke:#241F1A; stroke-width:2; stroke-linejoin:round; }
-.fphrase { font-family:"Baloo 2",sans-serif; font-weight:800; font-size:14.5pt; margin-bottom:5mm; }
-.stline { display:flex; align-items:flex-start; justify-content:center; gap:2mm; margin-bottom:6mm; }
-.st { display:flex; flex-direction:column; align-items:center; gap:2mm; width:33mm; }
-.st span { font-size:9.5pt; text-align:center; line-height:1.25; color:#3A332C; }
-.stv { width:23mm; height:23mm; }
-.ar { font-family:"Baloo 2",sans-serif; font-weight:800; font-size:19pt; color:#9C9284; margin-top:9mm; }
-.list { display:flex; flex-direction:column; gap:3mm; }
-.li { display:flex; gap:2.5mm; font-size:10.5pt; line-height:1.42; align-items:flex-start; }
-.li b { font-family:"Baloo 2",sans-serif; font-weight:800; white-space:nowrap; }
-.list.big .li { font-size:11pt; }
-.exrow { margin-top:auto; display:flex; align-items:baseline; gap:3mm;
-         border-top:1.5pt solid #CFC6B8; padding-top:3.5mm; }
-.exlab { font-size:8.5pt; color:#4A4238; letter-spacing:1px; flex:0 0 auto; }
-.tags { display:flex; gap:2mm; flex-wrap:wrap; }
-.tag { font-size:10pt; border:2pt solid #241F1A; border-radius:99px; padding:.4mm 3mm; }
-
-/* quartzo */
-.fam7 { display:flex; flex-wrap:wrap; gap:2.5mm; margin-bottom:5mm; }
-.f7 { display:flex; align-items:center; gap:2mm; border:2pt solid #241F1A; border-radius:99px;
-      padding:1mm 3.5mm 1mm 1.5mm; font-size:10pt; font-weight:600; }
-.sw { width:5mm; height:5mm; border-radius:99px; border:1.5pt solid #241F1A; display:block; }
-
-/* celular / casa / solo */
-.dev { display:flex; gap:6mm; flex:1; align-items:flex-start; }
-.dsvg { width:42mm; height:auto; flex:0 0 auto; }
-.soilsvg { width:60mm; }
-.devlist { display:flex; flex-direction:column; gap:3.5mm; flex:1; min-width:0; }
-.dv b { font-family:"Baloo 2",sans-serif; font-weight:800; font-size:11.5pt; display:block; }
-.dv span { font-size:10pt; line-height:1.42; color:#2E2822; }
-.hz { font-family:"Baloo 2",sans-serif; font-weight:800; font-size:19px; fill:#fff; }
-.hl { font-size:13.5px; fill:#241F1A; font-family:"Atkinson Hyperlegible",sans-serif; }
-
-/* sumario */
-.sumlist { display:flex; flex-direction:column; gap:1.2mm; }
-.sumgrid { display:grid; grid-template-columns:1fr 1fr; column-gap:7mm; row-gap:1.2mm; }
-.sm { display:flex; align-items:baseline; gap:2mm; font-size:9.5pt; }
-.smt { flex:0 0 auto; }
-.smd { flex:1; border-bottom:1pt dotted #B5AC9E; transform:translateY(-1mm); }
-.smn { flex:0 0 auto; font-size:9.5pt; color:#3A332C; }
-.smgap { height:3mm; border-top:1.5pt solid #CFC6B8; margin-top:1.5mm; }
-
-/* divisorias */
-.divider { justify-content:center; align-items:center; text-align:center; gap:4mm; }
-.dvb { width:28mm; height:5mm; border-radius:99px; }
-.dvt { font-size:28pt; margin:0; }
-.dvs { font-size:12pt; color:#3A332C; line-height:1.5; }
-
-/* fichas */
-.badge { align-self:flex-start; color:#fff; font-size:8.5pt; letter-spacing:1.2px; display:flex; align-items:center; gap:2.2mm;
-         border-radius:99px; padding:1mm 4mm; }
-.cn { font-size:28pt; line-height:1.04; margin:2.5mm 0 0; }
-.artbox { display:flex; justify-content:center; align-items:center; height:58mm; }
-.art { width:72mm; height:auto; max-height:58mm; }
-.hard { border-top:1.5pt solid #CFC6B8; border-bottom:1.5pt solid #CFC6B8;
-        padding:2.5mm 0 3mm; margin:1mm 0 6mm; display:flex; flex-direction:column; gap:2mm; }
-.hrow { display:flex; align-items:baseline; gap:2.5mm; }
-.hlab { font-size:9pt; letter-spacing:1.2px; color:#4A4238; }
-.hval { font-size:15pt; line-height:1; }
-.scale { display:flex; gap:1.2mm; }
-.cel { display:block; flex:1; height:3.6mm; border-radius:1mm; background:#EDE8DE;
-       border:1.2pt solid #CFC6B8; }
-.cel.mid { opacity:.3; border-color:#CFC6B8; }
-.cel.on { border-width:1.6pt; }
-.ends { display:flex; justify-content:space-between; font-size:8.5pt; color:#4A4238; }
-.curio { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4.5mm; }
-.curio li { display:flex; gap:3mm; align-items:flex-start; font-size:11pt; line-height:1.46; }
-.bu { width:3.8mm; height:3.8mm; flex:0 0 auto; margin-top:1.1mm; }
-
-.end { font-size:12pt; line-height:1.6; text-align:center; margin-top:auto; }
-.fonte { font-size:8pt; line-height:1.45; color:#6B6358; text-align:center;
-         border-top:1pt solid #CFC6B8; padding-top:6pt; margin-top:14pt; }
-.fonte i { font-style:italic; }
-"""
 
 # As fontes ficam embutidas em base64 no proprio projeto (fonts_inline.css),
 # para o site e o livro funcionarem offline e sem depender de pasta temporaria.
@@ -880,48 +759,3 @@ p { margin:0; }
 FONTES = open("fonts_inline.css", encoding="utf-8").read()
 if FONTES.count("@font-face") < 2 or "base64" not in FONTES:
     raise SystemExit("fonts_inline.css esta incompleto: as fontes nao seriam embutidas.")
-
-corpo = []
-for i, (cls, inner, numerar) in enumerate(P, start=1):
-    pg = '<span class="pg">%d</span>' % i if numerar else ''
-    corpo.append('<section class="page %s">%s%s</section>' % (cls, inner, pg))
-
-HTML = """<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8">
-<title>Caçador de Pedras</title>
-<style>%s</style>
-<style>%s</style></head><body>%s</body></html>""" % (FONTES, CSS, "\n".join(corpo))
-
-with open("livro.html", "w", encoding="utf-8") as f:
-    f.write(HTML)
-print("paginas:", len(P))
-
-# ------------------------------------------------------------ versao A4 deitada, 2 paginas por folha
-CSS_A4 = """
-@page { size: 297mm 210mm; margin: 0; }
-.sheet { width:297mm; height:210mm; display:flex; overflow:hidden;
-         page-break-after:always; break-after:page; page-break-inside:avoid; }
-.sheet:last-child { page-break-after:auto; break-after:auto; }
-.sheet > .page { page-break-after:auto !important; break-after:auto !important; }
-.sheet > .page:first-child  { padding:14mm 11mm 13mm 18mm; }
-.sheet > .page:last-child   { padding:14mm 14mm 13mm 13mm; }
-.sheet > .page.cover { padding:16mm; }
-"""
-
-if len(corpo) % 2:
-    corpo.append('<section class="page"></section>')
-
-folhas = ['<div class="sheet">%s%s</div>' % (corpo[i], corpo[i + 1])
-          for i in range(0, len(corpo), 2)]
-
-HTML_A4 = """<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8">
-<title>Caçador de Pedras</title>
-<style>%s</style>
-<style>%s</style>
-<style>%s</style></head><body>%s</body></html>""" % (
-    FONTES, CSS, CSS_A4, "\n".join(folhas))
-
-with open("livro_a4.html", "w", encoding="utf-8") as f:
-    f.write(HTML_A4)
-print("folhas A4:", len(folhas))

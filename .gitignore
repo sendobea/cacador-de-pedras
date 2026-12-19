@@ -30,3 +30,8 @@ preparar_fotos.py
 catalogo_fotos.json
 alternativas.json
 escolhas.json
+
+# o livreto foi aposentado: o gerador continua aqui no computador,
+# mas o repositorio e so do site. O texto e os desenhos, que os dois
+# usavam, ficam no conteudo.py.
+gerar_livro.py

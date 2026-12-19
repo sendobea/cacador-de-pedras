@@ -4,7 +4,7 @@ import json, runpy, sys, io, os
 import minecraft
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) or ".")
-G = runpy.run_path("gerar_livro.py", run_name="gerar_livro")
+G = runpy.run_path("conteudo.py", run_name="conteudo")
 
 art, P, NUM, CORES = G["art"], G["P"], G["NUM"], G["CORES"]
 PEDRAS, MIN = G["PEDRAS"], G["MIN"]
