@@ -887,6 +887,11 @@ function jogoMais() {
   });
 }
 
+/* Quando o bloco tem o mesmo nome da pedra (Granito, Basalto, Obsidiana...),
+   dizer o nome entrega a resposta. Nesses casos mostramos so o bloco. */
+const entregaONome = (mc, pedra) =>
+  sem(mc).includes(sem(pedra)) || sem(pedra).includes(sem(mc));
+
 /* --- jogo 3: no Minecraft --- */
 function jogoMine() {
   const pares = sorteia(MINE, 5).map(m => {
@@ -894,7 +899,9 @@ function jogoMine() {
     const outros = sorteia(outrasQue(p), 3);
     return {
       tipo: 'bloco', arte: `<div class="qbloco">${m.bloco}</div>`,
-      texto: `No jogo isto é <b>${m.mc}</b>. Que pedra de verdade é essa?`,
+      texto: entregaONome(m.mc, p.nome)
+        ? `Que pedra de verdade é este bloco do Minecraft?`
+        : `No jogo isto é <b>${m.mc}</b>. Que pedra de verdade é essa?`,
       opts: baralha([p, ...outros]).map(o => ({ rot: o.nome, img: foto(o, 'qopt'), ok: o === p })),
       dica: m.txt
     };
