@@ -4,13 +4,8 @@ const sem = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(
 const foto = (p, cls, extra) =>
   p.foto ? `<img class="${cls}" src="${p.foto}" alt="Foto de ${p.nome}"${extra || ''}>`
          : `<div class="${cls}">${p.svg}</div>`;
-/* cada familia tem uma forma propria, para nao depender so da cor */
-const FORMAS = {
-  'Mineral': '<circle cx="8" cy="8" r="6.4"/>',
-  'Rocha magmática': '<polygon points="8,1.4 14.9,13.9 1.1,13.9"/>',
-  'Rocha sedimentar': '<rect x="1.7" y="1.7" width="12.6" height="12.6" rx="1.8"/>',
-  'Rocha metamórfica': '<polygon points="8,1 15,8 8,15 1,8"/>'
-};
+/* as formas vem do conteudo.py, para existirem num lugar so */
+const FORMAS = /*@FORMAS@*/;
 const marca = (g, c) =>
   `<svg viewBox="0 0 16 16" class="mk" aria-hidden="true" style="--c:${c}">${FORMAS[g]}</svg>`;
 

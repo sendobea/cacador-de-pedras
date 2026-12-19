@@ -141,16 +141,10 @@ CONTAS = {k: 0 for k in PLURAL}
 for p in PEDRAS:
     CONTAS[p[1]] += 1
 
-FORMAS = {
-    "Mineral": '<circle cx="8" cy="8" r="6.4"/>',
-    "Rocha magmática": '<polygon points="8,1.4 14.9,13.9 1.1,13.9"/>',
-    "Rocha sedimentar": '<rect x="1.7" y="1.7" width="12.6" height="12.6" rx="1.8"/>',
-    "Rocha metamórfica": '<polygon points="8,1 15,8 8,15 1,8"/>',
-}
-
-def marca(g, c):
-    return ('<svg viewBox="0 0 16 16" class="mk" aria-hidden="true" style="--c:%s">%s</svg>'
-            % (c, FORMAS[g]))
+# as formas de cada familia vivem no conteudo.py, num lugar so
+marca = G["marca"]
+FORMAS_JS = {g: G["FORMAS"][g.replace("Rocha ", "").capitalize()
+                            if g.startswith("Rocha ") else g] for g in CORES}
 
 atalhos = "".join(
     '<button class="fam" data-g="%s" style="--c:%s"><b>%d</b>'
@@ -187,7 +181,12 @@ OUT = (TPL.replace("/*@FONTES@*/", FONTES)
           .replace("<!--@LEGENDA@-->", "Na foto: %s, uma das pedras do seu quadro"
                    % FOTOS.get("@frase", {}).get("pedra", "").lower())
           .replace("/*@DADOS@*/", json.dumps(DADOS, ensure_ascii=False))
-          .replace("/*@JS@*/", JS))
+          .replace("/*@JS@*/", JS)
+          # depois do JS entrar, porque o marcador das formas vive dentro dele
+          .replace("/*@FORMAS@*/", json.dumps(FORMAS_JS, ensure_ascii=False)))
+
+if "@FORMAS@" in OUT or "@DADOS@" in OUT or "@JS@" in OUT:
+    raise SystemExit("sobrou marcador por preencher: o site sairia quebrado.")
 
 io.open("docs/index.html", "w", encoding="utf-8").write(OUT)
 print("site gerado:", len(OUT), "bytes,", len(DADOS), "pedras")
