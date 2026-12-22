@@ -31,7 +31,7 @@ Em português, feito para um adolescente aprender sem precisar ler muito texto.
 - Cada família de rocha tem uma forma, não só uma cor: círculo, triângulo,
   quadrado e losango. Assim dá para diferenciar sem depender das cores.
 - Dá para ouvir as fichas e as explicações, com a voz do próprio aparelho. Se ele
-  não tiver voz em português, o botão não aparece.
+  não conseguir falar, o site avisa e diz o que fazer.
 - Dá para usar o site inteiro só com o teclado.
 - O site inteiro é um arquivo só, com as fotos e os tipos de letra guardados
   dentro dele. Funciona sem internet e sem instalar nada.

@@ -190,6 +190,11 @@ main{padding-bottom:70px}
 .ouvir::before{content:"";border:6px solid transparent;border-left:10px solid var(--laranja);border-right:0}
 .ouvir[aria-pressed=true]::before{border:0;width:11px;height:11px;background:var(--laranja)}
 .ouvir:hover{background:var(--sol)}
+/* o recado da voz: fica por cima de tudo, tambem da ficha */
+.avisovoz{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;width:max-content;max-width:min(calc(100vw - 28px),560px);
+  background:var(--tinta);color:#fff;border:2.5px solid var(--sol);border-radius:14px;padding:12px 18px;
+  font-size:calc(17px * var(--e));line-height:1.4;text-align:center;visibility:hidden;opacity:0;pointer-events:none}
+.avisovoz.on{visibility:visible;opacity:1}
 .pane>.ouvir{float:right;margin:0 0 10px 14px}
 
 /* a paisagem do ciclo */
@@ -863,6 +868,7 @@ main{padding-bottom:70px}
   <div class="pec"><details class="cred"><summary>De onde vêm as fotos</summary><p class="credp">Todas as fotos são de domínio público ou de licença livre, guardadas no Wikimedia Commons. Abaixo, o autor e a licença de cada uma.</p><ul class="credl"><li><b>Foto de abertura (Jaspe zebra)</b> &middot; Kora27 &middot; CC BY-SA 4.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:2H1A7076%D0%9E%D0%92.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Ágata</b> &middot; Ra'ike &middot; CC BY-SA 3.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Quartz_-_Agateplate,_redbrown-white_(cropped).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Ametista</b> &middot; Pseudopanax at English Wikipedia &middot; Public domain &middot; <a href="https://commons.wikimedia.org/wiki/File:Close-up_of_Amethyst_cluster_in_Crystal_Mountain_Museum.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Ardósia</b> &middot; “Jon Zander (Digon3)” &middot; CC BY-SA 3.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Slate_Macro_1.JPG" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Basalto</b> &middot; James St. John &middot; CC BY 2.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Vesicular_tholeiitic_olivine_basalt_(Boring_Volcanic_Field,_Upper_Pliocene,_probably_~3_Ma;_Crown_Point_roadcut,_Multnomah_County,_Oregon,_USA)_2_(26269379902).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Bronzita</b> &middot; Ra'ike &middot; CC BY-SA 3.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Bronzite_-_Variety_of_Enstatite.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Calcário</b> &middot; James St. John &middot; CC BY 2.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Fossiliferous_limestone.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Calcita laranja</b> &middot; Robert M. Lavinsky &middot; CC BY-SA 3.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Calcite-Hematite-62410.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Calcita mel</b> &middot; James St. John &middot; CC BY 2.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Calcite_crystals_(Gibraltar_Island,_Lake_Erie,_Ohio,_USA)_2.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Cianita</b> &middot; Robert M. Lavinsky &middot; CC BY-SA 3.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Kyanite-210683.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Dolomito</b> &middot; James St. John &middot; CC BY 2.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Dolomite-cemented_dolostone_breccia_5.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Dolomito com hematita</b> &middot; Robert M. Lavinsky &middot; CC BY-SA 3.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Dolomite-Hematite-282227.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Esteatito</b> &middot; Ms Sarah Welch &middot; CC0 &middot; <a href="https://commons.wikimedia.org/wiki/File:1150_CE_Hoysaleswara_temple_Halebidu_Karnataka,_Govardhandhara_Krishna.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Gnaisse</b> &middot; James St. John &middot; CC BY 2.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Gneiss_(Joshimath_Formation,_Proterozoic;_outcrop_at_Joshimath,_Uttarakhand_State,_Indian_Himalayas)_3_(26708323062).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Granito</b> &middot; Eurico Zimbres &middot; CC BY-SA 2.5 &middot; <a href="https://commons.wikimedia.org/wiki/File:Capao_bonito_granite.JPG" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Hematita</b> &middot; James St. John &middot; CC BY 2.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Black_botryoidal_hematite_2.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Jadeíta</b> &middot; Shannon Heinle &middot; CC0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Jadeite_(GeoDIL_number_-_1607).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Jaspe amarelo</b> &middot; Nzfauna &middot; CC BY-SA 3.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Cut_and_oiled_yellow_jasper_3.JPG" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Jaspe zebra</b> &middot; Kora27 &middot; CC BY-SA 4.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:2H1A7076%D0%9E%D0%92.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Mármore</b> &middot; Lysippos &middot; CC BY-SA 4.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Carrara_marble_CD.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Mica</b> &middot; James St. John &middot; CC BY 2.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Biotite_schist_(16896874736).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Microclínio</b> &middot; Raimond Spekking &middot; CC BY-SA 4.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Amazonite-8819.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Obsidiana</b> &middot; B. Domangue &middot; CC BY-SA 4.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Obsidian_-_Igneous_Rock.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Prásio</b> &middot; Robert M. Lavinsky &middot; CC BY-SA 3.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Quartz-Hedenbergite-181579.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Quartzito</b> &middot; James St. John &middot; CC BY 2.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Quartzite_(Archean;_Hellroaring_Plateau,_Beartooth_Mountains_Montana,_USA)_(49143602783).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Quartzo incolor</b> &middot; Robert M. Lavinsky &middot; CC BY-SA 3.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Quartz-tcq20a.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Quartzo rosa</b> &middot; James St. John &middot; CC BY 2.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Rose_quartz_ventifact_(Namibian_Desert,_Africa)_(34658215395).jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Selenita</b> &middot; Bryan Barnes &middot; CC BY-SA 4.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:NM_Gypsum_Selenite_Rose_on_Crystal.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Serpentinito</b> &middot; James St. John &middot; CC BY 2.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Magnetitic_serpentinite_(Red_Lodge_Chromite_District,_Precambrian;_Rock_Creek_Canyon,_Beartooth_Mountains,_Montana,_USA)_4.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Sodalita</b> &middot; Robert M. Lavinsky &middot; CC BY-SA 3.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Burbankite-Sodalite-Galena-253960.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li><li><b>Talco</b> &middot; Jan Helebrant (Juhele_CZ on Flickr) &middot; CC BY-SA 2.0 &middot; <a href="https://commons.wikimedia.org/wiki/File:Talc_from_Czech_Republic.jpg" target="_blank" rel="noopener">Wikimedia Commons</a></li></ul></details><details class="cred"><summary>De onde vêm as informações</summary><p class="credp">O texto deste site foi escrito especialmente para ele, a partir de duas coisas. A primeira é o livreto que veio junto com o kit, <i>Estudando e Conhecendo os Minerais e as Rochas</i>: é dele que vem a lista das trinta pedras do quadro, com os nomes e a família de cada uma. A segunda é o conteúdo comum de mineralogia e geologia, que você encontra em qualquer livro didático da área: o ciclo das rochas, a escala de dureza de Mohs (de 1 a 10, criada por Friedrich Mohs em 1812) e a composição e a forma de cada mineral.</p><p class="credp">Nada aqui foi copiado palavra por palavra: as explicações foram reescritas do zero, em frases curtas e diretas, para ficarem fáceis de ler. Se quiser conferir alguma informação ou ir mais fundo numa pedra, duas fontes públicas e confiáveis são o <a href="https://www.mindat.org" target="_blank" rel="noopener">Mindat</a>, que é o maior catálogo de minerais do mundo, e o site do <a href="https://www.sgb.gov.br" target="_blank" rel="noopener">Serviço Geológico do Brasil</a>.</p><p class="credp">As texturas dos blocos do Minecraft são da Mojang e vieram da <a href="https://minecraft.wiki/w/Block" target="_blank" rel="noopener">Minecraft Wiki</a>. Este site não é um produto oficial do Minecraft, e não foi aprovado pela Mojang nem pela Microsoft.</p><p class="credp">O site foi montado com o apoio do Claude, da Anthropic.</p></details></div>
 </div></footer>
 
+<div class="avisovoz" id="avisovoz" role="status"></div>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="detn" hidden>
   <div class="ov-bg"></div>
   <article class="det" id="det"></article>
@@ -1035,33 +1041,101 @@ $$('.desm').forEach(dev => {
 });
 
 /* ---------------- ouvir em vez de ler ----------------
-   Usa a voz do proprio aparelho. Se ele nao tem voz em portugues, o botao some. */
+   Usa a voz do proprio aparelho, e cada celular falha de um jeito: por isso as
+   frases vao uma de cada vez, com um relogio que percebe quando a voz nao comecou.
+   Se nao der mesmo, um aviso diz o que fazer, em vez de um botao que nao faz nada. */
 const voz = window.speechSynthesis;
-const vozPt = () => voz.getVoices().find(v => /^pt[-_]BR/i.test(v.lang)) || voz.getVoices().find(v => /^pt/i.test(v.lang));
-const temVoz = () => !!voz && (!voz.getVoices().length || !!vozPt());
-if (voz) voz.getVoices();   // a primeira chamada so avisa o navegador para carregar
-let falando = null;
+const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const ANDROID = /Android/.test(navigator.userAgent);
+const ESPERA = 4000;   // quanto a voz pode demorar para comecar
+const vozes = () => { try { return voz.getVoices() || []; } catch (e) { return []; } };
+/* o Android escreve pt_BR ou por_BRA; a voz que ja mora no aparelho vem antes da que pede internet */
+const vozPt = () => {
+  const pt = vozes().filter(v => /^(pt|por)\b|^(pt|por)[-_]/i.test(v.lang));
+  const br = pt.filter(v => /[-_]BR/i.test(v.lang));
+  const boas = br.length ? br : pt;
+  return boas.find(v => v.localService) || boas[0];
+};
+if (voz) vozes();   // a primeira chamada so avisa o navegador para carregar
+
+let falando = null, leitura = 0, relogio = 0, dica = false, calou = -1e9;
+let fala = null;    // guardada aqui para o navegador nao jogar fora no meio da frase
 function cala() {
   if (!falando) return;
-  const b = falando; falando = null;
-  voz.cancel();
+  const b = falando; falando = null; fala = null; leitura++;
+  clearTimeout(relogio);
+  voz.cancel(); calou = performance.now();
   b.textContent = 'Ouvir'; b.setAttribute('aria-pressed', 'false');
 }
-/* uma frase por vez: textos longos param no meio em alguns navegadores */
+let somevoz = 0;
+function avisaVoz(txt) {
+  const a = $('#avisovoz');
+  a.textContent = txt; a.classList.add('on');
+  clearTimeout(somevoz);
+  somevoz = setTimeout(() => a.classList.remove('on'), 9000);
+}
 function ouvir(bt, frases) {
   const era = falando === bt;
   cala();
   if (era) return;
+  if (!voz || !window.SpeechSynthesisUtterance)
+    return avisaVoz(`Este navegador não consegue ler em voz alta. Abra o site no ${IPHONE ? 'Safari' : 'Chrome'}.`);
+  if (vozes().length && !vozPt())
+    return avisaVoz('Este aparelho não tem voz em português. Dá para baixar uma nas configurações dele, em "conversão de texto em voz".');
   falando = bt; bt.textContent = 'Parar'; bt.setAttribute('aria-pressed', 'true');
-  frases.forEach((f, i) => {
-    const u = new SpeechSynthesisUtterance(f);
+  /* pede para o som sair mesmo no modo silencioso, nos iPhones que deixam */
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+  const minha = ++leitura;
+  const desiste = () => {
+    if (minha !== leitura) return;
+    cala();
+    avisaVoz(`A voz do aparelho não respondeu. Tente de novo ou abra o site no ${IPHONE ? 'Safari' : 'Chrome'}.`);
+  };
+  /* na primeira tentativa o aparelho escolhe a voz; na segunda, vai a escolhida aqui */
+  const diz = (n, tentativa) => {
+    if (minha !== leitura) return;
+    if (n >= frases.length) return cala();
+    const u = fala = new SpeechSynthesisUtterance(frases[n]);
+    let fim = false, comecou = false;
+    const pediu = performance.now();
+    const vale = () => minha === leitura && fala === u && !fim;
+    const falhou = () => {
+      if (!vale()) return;
+      fim = true; clearTimeout(relogio);
+      if (tentativa) return desiste();
+      voz.cancel();
+      setTimeout(() => diz(n, 1), 150);   // falar logo depois de cancelar se perde em alguns celulares
+    };
     u.lang = 'pt-BR'; u.rate = .95;
-    if (vozPt()) u.voice = vozPt();
-    if (i === frases.length - 1) u.onend = () => { if (falando === bt) cala(); };
+    if (tentativa && vozPt()) { u.voice = vozPt(); u.lang = u.voice.lang.replace('_', '-'); }
+    u.onstart = () => {
+      if (!vale()) return;
+      comecou = true;
+      /* daqui em diante o relogio so protege contra o fim que nunca e avisado */
+      clearTimeout(relogio);
+      relogio = setTimeout(() => { if (vale()) { fim = true; voz.cancel(); setTimeout(() => diz(n + 1, tentativa), 150); } }, 8000 + frases[n].length * 160);
+      if (n === 0 && !dica && (IPHONE || ANDROID)) {
+        dica = true;
+        avisaVoz(IPHONE ? 'Sem som? Tire o iPhone do modo silencioso e aumente o volume.' : 'Sem som? Aumente o volume de mídia do celular.');
+      }
+    };
+    /* ha aparelhos que dizem "terminei" na hora, sem ter falado nada */
+    u.onend = () => { if (!comecou && performance.now() - pediu < 300) return falhou(); if (vale()) { fim = true; clearTimeout(relogio); diz(n + 1, tentativa); } };
+    u.onerror = falhou;
+    clearTimeout(relogio);
+    relogio = setTimeout(falhou, ESPERA);
+    if (voz.paused) voz.resume();
     voz.speak(u);
-  });
+  };
+  /* a primeira frase precisa sair no proprio toque: o iPhone nao aceita depois.
+     So espera um instante quando acabou de calar outra leitura. */
+  if (voz.speaking || voz.pending) { voz.cancel(); calou = performance.now(); }
+  if (performance.now() - calou < 200) setTimeout(() => diz(0, 0), 200); else diz(0, 0);
 }
-if (temVoz()) $$('.pane:not(#ab-ciclo)').forEach(p => {
+/* sair da pagina ou trocar de aplicativo cala a voz */
+addEventListener('pagehide', cala);
+document.addEventListener('visibilitychange', () => { if (document.hidden) cala(); });
+$$('.pane:not(#ab-ciclo)').forEach(p => {
   const b = document.createElement('button');
   b.className = 'ouvir'; b.textContent = 'Ouvir'; b.setAttribute('aria-pressed', 'false');
   b.onclick = () => ouvir(b, $$('h2, .sub, .fphrase, .st span, .lead2, .li, .note, .dv', p).map(e => e.textContent.replace(/\s+/g, ' ')));
@@ -1225,7 +1299,7 @@ function mostraFicha(i) {
   $('#det').innerHTML = `
     <div class="det-top" style="background:${p.cor}">
       <div><span class="badge">${marca(p.grupo, '#fff')}${p.grupo}</span><h2 id="detn">${p.nome}</h2></div>
-      ${temVoz() ? '<button class="ouvir" aria-pressed="false">Ouvir</button>' : ''}
+      <button class="ouvir" aria-pressed="false">Ouvir</button>
       <button class="fechar" aria-label="Fechar">&times;</button>
     </div>
     <div class="det-body">
@@ -1250,7 +1324,7 @@ function mostraFicha(i) {
       <button class="nv" data-p="1">${DADOS[vizinha(1)].nome} &rarr;</button>
     </div>`;
   $$('#det .tag').forEach(b => b.onclick = () => vai(endFicha(+b.dataset.i), true, history.state));
-  if ($('#det .ouvir')) $('#det .ouvir').onclick = e =>
+  $('#det .ouvir').onclick = e =>
     ouvir(e.currentTarget, [p.nome + '. ' + p.grupo + '.', 'Dureza ' + p.dlab + '. ' + naPratica(p), ...p.cur]);
   $('#disputa').onclick = () => { quemAbriu = null; disputa[0] = i; if (disputa[1] === i) disputa[1] = porNome(p.nome === 'Talco' ? 'Quartzo incolor' : 'Talco'); pintaDuelo(); vai('dureza', true); };
   $('#ov').hidden = false;

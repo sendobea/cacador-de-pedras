@@ -160,33 +160,101 @@ $$('.desm').forEach(dev => {
 });
 
 /* ---------------- ouvir em vez de ler ----------------
-   Usa a voz do proprio aparelho. Se ele nao tem voz em portugues, o botao some. */
+   Usa a voz do proprio aparelho, e cada celular falha de um jeito: por isso as
+   frases vao uma de cada vez, com um relogio que percebe quando a voz nao comecou.
+   Se nao der mesmo, um aviso diz o que fazer, em vez de um botao que nao faz nada. */
 const voz = window.speechSynthesis;
-const vozPt = () => voz.getVoices().find(v => /^pt[-_]BR/i.test(v.lang)) || voz.getVoices().find(v => /^pt/i.test(v.lang));
-const temVoz = () => !!voz && (!voz.getVoices().length || !!vozPt());
-if (voz) voz.getVoices();   // a primeira chamada so avisa o navegador para carregar
-let falando = null;
+const IPHONE = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+const ANDROID = /Android/.test(navigator.userAgent);
+const ESPERA = 4000;   // quanto a voz pode demorar para comecar
+const vozes = () => { try { return voz.getVoices() || []; } catch (e) { return []; } };
+/* o Android escreve pt_BR ou por_BRA; a voz que ja mora no aparelho vem antes da que pede internet */
+const vozPt = () => {
+  const pt = vozes().filter(v => /^(pt|por)\b|^(pt|por)[-_]/i.test(v.lang));
+  const br = pt.filter(v => /[-_]BR/i.test(v.lang));
+  const boas = br.length ? br : pt;
+  return boas.find(v => v.localService) || boas[0];
+};
+if (voz) vozes();   // a primeira chamada so avisa o navegador para carregar
+
+let falando = null, leitura = 0, relogio = 0, dica = false, calou = -1e9;
+let fala = null;    // guardada aqui para o navegador nao jogar fora no meio da frase
 function cala() {
   if (!falando) return;
-  const b = falando; falando = null;
-  voz.cancel();
+  const b = falando; falando = null; fala = null; leitura++;
+  clearTimeout(relogio);
+  voz.cancel(); calou = performance.now();
   b.textContent = 'Ouvir'; b.setAttribute('aria-pressed', 'false');
 }
-/* uma frase por vez: textos longos param no meio em alguns navegadores */
+let somevoz = 0;
+function avisaVoz(txt) {
+  const a = $('#avisovoz');
+  a.textContent = txt; a.classList.add('on');
+  clearTimeout(somevoz);
+  somevoz = setTimeout(() => a.classList.remove('on'), 9000);
+}
 function ouvir(bt, frases) {
   const era = falando === bt;
   cala();
   if (era) return;
+  if (!voz || !window.SpeechSynthesisUtterance)
+    return avisaVoz(`Este navegador não consegue ler em voz alta. Abra o site no ${IPHONE ? 'Safari' : 'Chrome'}.`);
+  if (vozes().length && !vozPt())
+    return avisaVoz('Este aparelho não tem voz em português. Dá para baixar uma nas configurações dele, em "conversão de texto em voz".');
   falando = bt; bt.textContent = 'Parar'; bt.setAttribute('aria-pressed', 'true');
-  frases.forEach((f, i) => {
-    const u = new SpeechSynthesisUtterance(f);
+  /* pede para o som sair mesmo no modo silencioso, nos iPhones que deixam */
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { }
+  const minha = ++leitura;
+  const desiste = () => {
+    if (minha !== leitura) return;
+    cala();
+    avisaVoz(`A voz do aparelho não respondeu. Tente de novo ou abra o site no ${IPHONE ? 'Safari' : 'Chrome'}.`);
+  };
+  /* na primeira tentativa o aparelho escolhe a voz; na segunda, vai a escolhida aqui */
+  const diz = (n, tentativa) => {
+    if (minha !== leitura) return;
+    if (n >= frases.length) return cala();
+    const u = fala = new SpeechSynthesisUtterance(frases[n]);
+    let fim = false, comecou = false;
+    const pediu = performance.now();
+    const vale = () => minha === leitura && fala === u && !fim;
+    const falhou = () => {
+      if (!vale()) return;
+      fim = true; clearTimeout(relogio);
+      if (tentativa) return desiste();
+      voz.cancel();
+      setTimeout(() => diz(n, 1), 150);   // falar logo depois de cancelar se perde em alguns celulares
+    };
     u.lang = 'pt-BR'; u.rate = .95;
-    if (vozPt()) u.voice = vozPt();
-    if (i === frases.length - 1) u.onend = () => { if (falando === bt) cala(); };
+    if (tentativa && vozPt()) { u.voice = vozPt(); u.lang = u.voice.lang.replace('_', '-'); }
+    u.onstart = () => {
+      if (!vale()) return;
+      comecou = true;
+      /* daqui em diante o relogio so protege contra o fim que nunca e avisado */
+      clearTimeout(relogio);
+      relogio = setTimeout(() => { if (vale()) { fim = true; voz.cancel(); setTimeout(() => diz(n + 1, tentativa), 150); } }, 8000 + frases[n].length * 160);
+      if (n === 0 && !dica && (IPHONE || ANDROID)) {
+        dica = true;
+        avisaVoz(IPHONE ? 'Sem som? Tire o iPhone do modo silencioso e aumente o volume.' : 'Sem som? Aumente o volume de mídia do celular.');
+      }
+    };
+    /* ha aparelhos que dizem "terminei" na hora, sem ter falado nada */
+    u.onend = () => { if (!comecou && performance.now() - pediu < 300) return falhou(); if (vale()) { fim = true; clearTimeout(relogio); diz(n + 1, tentativa); } };
+    u.onerror = falhou;
+    clearTimeout(relogio);
+    relogio = setTimeout(falhou, ESPERA);
+    if (voz.paused) voz.resume();
     voz.speak(u);
-  });
+  };
+  /* a primeira frase precisa sair no proprio toque: o iPhone nao aceita depois.
+     So espera um instante quando acabou de calar outra leitura. */
+  if (voz.speaking || voz.pending) { voz.cancel(); calou = performance.now(); }
+  if (performance.now() - calou < 200) setTimeout(() => diz(0, 0), 200); else diz(0, 0);
 }
-if (temVoz()) $$('.pane:not(#ab-ciclo)').forEach(p => {
+/* sair da pagina ou trocar de aplicativo cala a voz */
+addEventListener('pagehide', cala);
+document.addEventListener('visibilitychange', () => { if (document.hidden) cala(); });
+$$('.pane:not(#ab-ciclo)').forEach(p => {
   const b = document.createElement('button');
   b.className = 'ouvir'; b.textContent = 'Ouvir'; b.setAttribute('aria-pressed', 'false');
   b.onclick = () => ouvir(b, $$('h2, .sub, .fphrase, .st span, .lead2, .li, .note, .dv', p).map(e => e.textContent.replace(/\s+/g, ' ')));
@@ -350,7 +418,7 @@ function mostraFicha(i) {
   $('#det').innerHTML = `
     <div class="det-top" style="background:${p.cor}">
       <div><span class="badge">${marca(p.grupo, '#fff')}${p.grupo}</span><h2 id="detn">${p.nome}</h2></div>
-      ${temVoz() ? '<button class="ouvir" aria-pressed="false">Ouvir</button>' : ''}
+      <button class="ouvir" aria-pressed="false">Ouvir</button>
       <button class="fechar" aria-label="Fechar">&times;</button>
     </div>
     <div class="det-body">
@@ -375,7 +443,7 @@ function mostraFicha(i) {
       <button class="nv" data-p="1">${DADOS[vizinha(1)].nome} &rarr;</button>
     </div>`;
   $$('#det .tag').forEach(b => b.onclick = () => vai(endFicha(+b.dataset.i), true, history.state));
-  if ($('#det .ouvir')) $('#det .ouvir').onclick = e =>
+  $('#det .ouvir').onclick = e =>
     ouvir(e.currentTarget, [p.nome + '. ' + p.grupo + '.', 'Dureza ' + p.dlab + '. ' + naPratica(p), ...p.cur]);
   $('#disputa').onclick = () => { quemAbriu = null; disputa[0] = i; if (disputa[1] === i) disputa[1] = porNome(p.nome === 'Talco' ? 'Quartzo incolor' : 'Talco'); pintaDuelo(); vai('dureza', true); };
   $('#ov').hidden = false;

@@ -165,6 +165,11 @@ main{padding-bottom:70px}
 .ouvir::before{content:"";border:6px solid transparent;border-left:10px solid var(--laranja);border-right:0}
 .ouvir[aria-pressed=true]::before{border:0;width:11px;height:11px;background:var(--laranja)}
 .ouvir:hover{background:var(--sol)}
+/* o recado da voz: fica por cima de tudo, tambem da ficha */
+.avisovoz{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:80;width:max-content;max-width:min(calc(100vw - 28px),560px);
+  background:var(--tinta);color:#fff;border:2.5px solid var(--sol);border-radius:14px;padding:12px 18px;
+  font-size:calc(17px * var(--e));line-height:1.4;text-align:center;visibility:hidden;opacity:0;pointer-events:none}
+.avisovoz.on{visibility:visible;opacity:1}
 .pane>.ouvir{float:right;margin:0 0 10px 14px}
 
 /* a paisagem do ciclo */
