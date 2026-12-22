@@ -192,6 +192,9 @@ let q = 0, acertos = 0, perguntas = [], jogo = 0;
 const baralha = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(v => v[1]);
 const sorteia = (a, n) => baralha(a).slice(0, n);
 const prim = n => sem(n).split(' ')[0];
+/* As palavras que identificam a pedra. As curtas ("mel", "com", "de") ficam
+   de fora: aparecem em qualquer texto e nao entregam nada. */
+const palavrasDoNome = n => sem(n).split(/[^a-z0-9]+/).filter(p => p.length >= 4);
 const FRASE = {
   'Mineral': 'um mineral', 'Rocha magmática': 'uma rocha magmática',
   'Rocha sedimentar': 'uma rocha sedimentar', 'Rocha metamórfica': 'uma rocha metamórfica'
@@ -248,8 +251,12 @@ function jogoPedras() {
 
 /* --- jogo 2: curiosidades, familias e dureza --- */
 function jogoMais() {
+  /* A dica so serve se nao disser o nome da pedra. Antes olhavamos so a
+     primeira palavra, entao "o rosa vai clareando" passava e entregava o
+     Quartzo rosa. Agora nenhuma palavra do nome pode aparecer. */
   const escondida = p => p.cur.filter(c =>
-    !sem(c).includes(prim(p.nome)) && !CUR_VAGAS.some(v => sem(c).includes(v)));
+    !palavrasDoNome(p.nome).some(w => sem(c).includes(w)) &&
+    !CUR_VAGAS.some(v => sem(c).includes(v)));
   const tipos = baralha([...Array(TOTAL)].map((_, i) => i % 3));
   return tipos.map(t => {
     if (t === 0) {
@@ -288,12 +295,8 @@ function jogoMais() {
    A comparacao e palavra por palavra, e nao pelo nome inteiro: "Calcita
    (calcite)" nao contem "Calcita mel", mas contem "calcita", e isso ja
    entrega. Palavras de ate 3 letras ("mel", "do", "de") nao contam. */
-const entregaONome = (mc, pedra) => {
-  const noBloco = sem(mc);
-  return sem(pedra).split(/[^a-z0-9]+/)
-    .filter(p => p.length >= 4)
-    .some(p => noBloco.includes(p));
-};
+const entregaONome = (mc, pedra) =>
+  palavrasDoNome(pedra).some(p => sem(mc).includes(p));
 
 /* --- jogo 3: no Minecraft --- */
 function jogoMine() {
