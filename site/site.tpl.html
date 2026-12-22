@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Caçador de Pedras</title>
-<meta name="description" content="Guia visual das 30 pedras de um kit de minerais e rochas: fotos, dureza, curiosidades, como as rochas nascem, as pedras do Minecraft e três jogos.">
+<meta name="description" content="Guia visual das 30 pedras de um kit de minerais e rochas: fotos, dureza, curiosidades, como as rochas nascem, quem risca quem, as pedras do Minecraft e quatro jogos.">
 <meta property="og:title" content="Caçador de Pedras">
 <meta property="og:description" content="30 minerais e rochas, uma por uma: de onde vieram, do que são feitas e o que elas têm de estranho.">
+<meta property="og:image" content="https://sendobea.github.io/cacador-de-pedras/capa.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:url" content="https://sendobea.github.io/cacador-de-pedras/">
 <meta name="theme-color" content="#1F7A5E">
 <link rel="icon" href="/*@ICONE@*/">
-<meta name="claude:search" content="Guia visual interativo sobre 30 pedras, minerais e rochas de um kit de colecao, em portugues. Da para filtrar e procurar as pedras, abrir a ficha de cada uma com desenho, escala de dureza e curiosidades, ver como nascem as rochas magmaticas, sedimentares e metamorficas, e jogar um quiz de dez perguntas. Parece um livro ilustrado de geologia virado site, feito para um adolescente estudar sem muito texto.">
+<meta name="claude:search" content="Guia visual interativo sobre as 30 pedras de um kit de minerais e rochas, em português. A primeira tela é o quadro com as fotos: tocar numa pedra abre a ficha dela, com dureza e curiosidades. Tem uma paisagem que mostra o ciclo das rochas passo a passo, uma disputa de dureza entre duas pedras, a comparação com os blocos do Minecraft e quatro jogos de perguntas.">
 <style>/*@FONTES@*/</style>
 <style>/*@CSS@*/</style>
 </head>
@@ -30,15 +32,15 @@
       <span id="mnavt">Início</span>
     </button>
     <nav class="menu" id="menu">
-      <button class="mb on" data-sec="home">Início</button>
+      <button class="mb" data-sec="home">Início</button>
       <button class="mb" data-sec="nascem">Como nascem</button>
       <button class="mb" data-sec="pedras">As 30 pedras</button>
-      <button class="mb" data-sec="mine">No Minecraft</button>
-      <button class="mb" data-sec="jogo">Jogo</button>
+      <button class="mb" data-sec="dureza">Dureza</button>
+      <button class="mb" data-sec="mine">Minecraft</button>
+      <button class="mb" data-sec="jogo">Jogos</button>
     </nav>
   </div>
   <div class="letra" role="group" aria-label="Tamanho da letra">
-    <span aria-hidden="true">letra</span>
     <button class="lb" id="lmenos" title="Diminuir a letra" aria-label="Diminuir a letra">A&minus;</button>
     <button class="lb" id="lmais" title="Aumentar a letra" aria-label="Aumentar a letra">A+</button>
   </div>
@@ -47,57 +49,103 @@
 <main>
 
 <section id="s-home" class="sec on">
-  <div class="hero">
+  <div class="faixa heroi"><div class="larg">
     <div class="hero-t">
-      <p class="kick">MANUAL DA COLEÇÃO</p>
       <h1>Caçador<br>de Pedras</h1>
-      <p class="hero-s">As 30 pedras do seu quadro, uma por uma: de onde vieram, do que são feitas e o que elas têm de estranho.</p>
-      <button class="cta" data-go="pedras">Ver as 30 pedras</button>
+      <p class="hero-s">Este é o seu quadro. Toque numa pedra para saber de onde ela veio, do que é feita e o que tem de estranho.</p>
+      <div class="hbot">
+        <button class="cta" id="surpresa">Abrir uma pedra surpresa</button>
+        <button class="cta claro" data-go="pedras">Ver todas</button>
+      </div>
+      <div class="progresso" id="progresso" role="status"></div>
     </div>
-    <!--@HEROART@-->
+    <div class="caixa">
+      <div class="quadro" id="quadro"></div>
+      <p class="qnome" id="qnome" aria-hidden="true"></p>
+    </div>
+  </div></div>
+
+  <div class="larg">
+    <div class="famrow"><!--@ATALHOS@--></div>
+    <div class="texto"><!--@INTRO@--></div>
   </div>
 
-  <div class="famrow"><!--@ATALHOS@--></div>
-
   <section class="quote">
-    <img class="qfoto" src="/*@FOTOFRASE@*/" alt="<!--@LEGENDA@-->">
+    <img class="qfoto" src="/*@FOTOFRASE@*/" alt="">
     <div class="qtxt"><!--@FRASE@--><p class="qleg"><!--@LEGENDA@--></p></div>
   </section>
 
-  <div class="texto"><!--@INTRO@--></div>
-  <div class="texto"><!--@FIM@--></div>
-
-  <!--@CREDITOS@-->
+  <div class="larg">
+    <h2 class="ph">Por onde começar</h2>
+    <div class="cams"><!--@CAMINHOS@--></div>
+    <div class="texto cuidar"><!--@FIM@--></div>
+  </div>
 </section>
 
 <section id="s-nascem" class="sec">
-  <div class="subnav"><!--@SUBNAV@--></div>
-  <div class="panes"><!--@PAINEL@--></div>
+  <div class="faixa"><div class="larg"><h1>Como nascem</h1>
+    <p>Toda pedra tem uma história de nascimento, e ela aparece na cara da pedra.</p></div></div>
+  <div class="larg">
+    <div class="subnav"><!--@SUBNAV@--></div>
+    <div class="panes"><!--@PAINEL@--></div>
+  </div>
 </section>
 
 <section id="s-pedras" class="sec">
-  <div class="toolbar">
-    <div class="chips" id="chips" role="group" aria-label="Filtrar por família"></div>
-    <div class="tools">
-      <input id="busca" type="search" placeholder="procurar uma pedra" aria-label="Procurar uma pedra pelo nome" autocomplete="off">
-      <select id="ordem" aria-label="Ordem das pedras">
-        <option value="quadro">ordem do quadro</option>
-        <option value="dureza">da mais mole para a mais dura</option>
-        <option value="az">ordem alfabética</option>
-      </select>
+  <div class="faixa"><div class="larg"><h1>As 30 pedras</h1>
+    <p>Dezoito minerais e doze rochas, na mesma ordem do seu quadro.</p></div></div>
+  <div class="larg">
+    <div class="toolbar">
+      <div class="chips" id="chips" role="group" aria-label="Filtrar por família"></div>
+      <div class="tools">
+        <input id="busca" type="search" placeholder="procurar pedra" aria-label="Procurar uma pedra pelo nome" autocomplete="off">
+        <select id="ordem" aria-label="Ordem das pedras">
+          <option value="quadro">ordem do quadro</option>
+          <option value="dureza">da mais mole para a mais dura</option>
+          <option value="az">ordem alfabética</option>
+        </select>
+      </div>
     </div>
+    <p class="conta" id="conta" role="status"></p>
+    <div class="grid" id="grid"></div>
   </div>
-  <p class="conta" id="conta" role="status"></p>
-  <div class="grid" id="grid"></div>
 </section>
 
-<section id="s-mine" class="sec"><!--@MINECRAFT@--></section>
+<section id="s-dureza" class="sec">
+  <div class="faixa"><div class="larg"><h1>Quem risca quem?</h1>
+    <p>Dureza é isto: a pedra mais dura risca a mais mole, e nunca o contrário.</p></div></div>
+  <div class="larg">
+    <div class="duelo" id="duelo">
+      <div class="dlado" id="dla"></div>
+      <div class="dlado" id="dlb"></div>
+      <div class="dres" id="dres" role="status"></div>
+    </div>
+    <button class="cta" id="dsorte">Sortear outra disputa</button>
+    <p class="note">Aqui dá para riscar à vontade. No quadro de verdade não teste: o risco não sai mais.</p>
+    <h2 class="ph">A régua da dureza</h2>
+    <p class="sub">Em 1812, Friedrich Mohs escolheu dez minerais e pôs em ordem, do mais mole ao mais duro. As suas pedras entram aqui.</p>
+    <div class="regua" id="regua"></div>
+  </div>
+</section>
+
+<section id="s-mine" class="sec">
+  <div class="faixa grama"><div class="larg"><h1>As pedras do Minecraft existem</h1>
+    <p>Quase tudo que você quebra com a picareta tem um nome de verdade. O jogo não copiou tudo certinho, mas acertou mais do que parece.</p></div></div>
+  <div class="larg"><!--@MINECRAFT@--></div>
+</section>
 
 <section id="s-jogo" class="sec">
-  <div class="quiz" id="quiz"></div>
+  <div class="faixa baixa"><div class="larg"><h1>Jogos</h1>
+    <p>Sem tempo e sem pressa. Dá para pensar à vontade e repetir quantas vezes quiser.</p></div></div>
+  <div class="larg"><div class="quiz" id="quiz"></div></div>
 </section>
 
 </main>
+
+<footer class="pe"><div class="larg">
+  <!--@HEROART@-->
+  <div class="pec"><!--@CREDITOS@--></div>
+</div></footer>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="detn" hidden>
   <div class="ov-bg"></div>
@@ -108,6 +156,7 @@
 const DADOS = /*@DADOS@*/;
 const MINE = /*@MINE@*/;
 const MCQ = /*@MCQ@*/;
+const PASSOS = /*@PASSOS@*/;
 /*@JS@*/
 </script>
 </body>

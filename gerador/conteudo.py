@@ -629,7 +629,7 @@ NUM["solo"] = page("plain", """
     <rect x="14" y="184" width="132" height="94" fill="#8C8577"/>
   </g>
   <g class="hz">
-    <text x="28" y="48">O</text><text x="28" y="95">A</text><text x="28" y="157">B</text><text x="28" y="240">C</text>
+    <text x="28" y="48">O</text><text x="28" y="95">A</text><text x="28" y="157">B</text><text x="28" y="208">C</text>
   </g>
   <g class="hl">
     <text x="156" y="46">folhas caídas</text>

@@ -57,6 +57,7 @@ const proTopo = () => window.scrollTo({ top: 0, behavior: 'instant' });
 
 function irPara(sec) {
   secao = sec;
+  cala();
   fechaMenu();
   $$('.sec').forEach(s => s.classList.toggle('on', s.id === 's-' + sec));
   $$('.mb').forEach(b => {
@@ -98,6 +99,7 @@ function aba(k) {
     b.setAttribute('aria-pressed', b.dataset.ab === k);
   });
   $$('.pane').forEach(p => p.classList.toggle('on', p.id === 'ab-' + k));
+  cala();
 }
 $$('.sb').forEach(b => b.onclick = () => vai('nascem/' + b.dataset.ab));
 
@@ -111,28 +113,146 @@ function comoBotao(el, acao) {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); acao(); }
   });
 }
-$$('.hot').forEach(r => {
-  const nome = $$('.sb').find(b => b.dataset.ab === r.dataset.ir).textContent;
-  r.setAttribute('aria-label', 'Ver as rochas do tipo ' + nome);
-  comoBotao(r, () => { vai('nascem/' + r.dataset.ir); proTopo(); });
+
+/* ---------------- a paisagem do ciclo ---------------- */
+let passoCiclo = 0;
+const NOME_ABA = { mag: 'magmáticas', sed: 'sedimentares', met: 'metamórficas' };
+function mostraPasso(i, focar) {
+  passoCiclo = (i + PASSOS.length) % PASSOS.length;
+  const p = PASSOS[passoCiclo];
+  $$('.pino').forEach((b, k) => {
+    b.classList.toggle('on', k === passoCiclo);
+    b.setAttribute('aria-pressed', k === passoCiclo);
+  });
+  $('#passo').innerHTML = `
+    <div class="pt"><h3>${passoCiclo + 1}. ${p.t}</h3><p>${p.d}</p></div>
+    <div class="pb">
+      ${p.ir ? `<button class="nv" id="pver">Ver as ${NOME_ABA[p.ir]}</button>` : ''}
+      <button class="cta" id="pprox">${passoCiclo === PASSOS.length - 1 ? 'Dar outra volta' : 'Próximo passo'}</button>
+    </div>`;
+  if (p.ir) $('#pver').onclick = () => { vai('nascem/' + p.ir); proTopo(); };
+  $('#pprox').onclick = () => mostraPasso(passoCiclo + 1, true);
+  if (focar) $('#pprox').focus({ preventScroll: true });
+}
+$$('.pino').forEach((b, k) => b.onclick = () => mostraPasso(k));
+mostraPasso(0);
+
+/* ---------------- o celular e a casa: a lista acende o desenho ---------------- */
+$$('.desm').forEach(dev => {
+  const bts = $$('.dv', dev), partes = $$('[data-parte]', dev);
+  let preso = null;
+  const acende = n => {
+    dev.classList.toggle('foco', n !== null);
+    partes.forEach(g => g.classList.toggle('on', g.dataset.parte === n));
+    bts.forEach(b => b.classList.toggle('on', b.dataset.liga === n));
+  };
+  const prende = n => {
+    preso = preso === n ? null : n;
+    bts.forEach(b => b.setAttribute('aria-pressed', b.dataset.liga === preso));
+    acende(preso);
+  };
+  bts.forEach(b => {
+    b.onclick = () => prende(b.dataset.liga);
+    b.onmouseenter = () => acende(b.dataset.liga);
+    b.onmouseleave = () => acende(preso);
+  });
+  partes.forEach(g => { g.onclick = () => prende(g.dataset.parte); });
+});
+
+/* ---------------- ouvir em vez de ler ----------------
+   Usa a voz do proprio aparelho. Se ele nao tem voz em portugues, o botao some. */
+const voz = window.speechSynthesis;
+const vozPt = () => voz.getVoices().find(v => /^pt[-_]BR/i.test(v.lang)) || voz.getVoices().find(v => /^pt/i.test(v.lang));
+const temVoz = () => !!voz && (!voz.getVoices().length || !!vozPt());
+if (voz) voz.getVoices();   // a primeira chamada so avisa o navegador para carregar
+let falando = null;
+function cala() {
+  if (!falando) return;
+  const b = falando; falando = null;
+  voz.cancel();
+  b.textContent = 'Ouvir'; b.setAttribute('aria-pressed', 'false');
+}
+/* uma frase por vez: textos longos param no meio em alguns navegadores */
+function ouvir(bt, frases) {
+  const era = falando === bt;
+  cala();
+  if (era) return;
+  falando = bt; bt.textContent = 'Parar'; bt.setAttribute('aria-pressed', 'true');
+  frases.forEach((f, i) => {
+    const u = new SpeechSynthesisUtterance(f);
+    u.lang = 'pt-BR'; u.rate = .95;
+    if (vozPt()) u.voice = vozPt();
+    if (i === frases.length - 1) u.onend = () => { if (falando === bt) cala(); };
+    voz.speak(u);
+  });
+}
+if (temVoz()) $$('.pane:not(#ab-ciclo)').forEach(p => {
+  const b = document.createElement('button');
+  b.className = 'ouvir'; b.textContent = 'Ouvir'; b.setAttribute('aria-pressed', 'false');
+  b.onclick = () => ouvir(b, $$('h2, .sub, .fphrase, .st span, .lead2, .li, .note, .dv', p).map(e => e.textContent.replace(/\s+/g, ' ')));
+  p.prepend(b);
 });
 
 /* ---------------- tamanho da letra ---------------- */
-const PASSOS = [1, 1.12, 1.26, 1.42, 1.6];
+const LETRAS = [1, 1.12, 1.26, 1.42, 1.6];
 let passo = 1;   // ja abre um degrau acima do normal
 try {
   const s = localStorage.getItem('letra');
-  if (s !== null) passo = Math.min(PASSOS.length - 1, Math.max(0, +s || 0));
+  if (s !== null) passo = Math.min(LETRAS.length - 1, Math.max(0, +s || 0));
 } catch (e) { }
 function aplicaLetra() {
-  document.documentElement.style.setProperty('--u', PASSOS[passo]);
+  document.documentElement.style.setProperty('--u', LETRAS[passo]);
   $('#lmenos').disabled = passo === 0;
-  $('#lmais').disabled = passo === PASSOS.length - 1;
+  $('#lmais').disabled = passo === LETRAS.length - 1;
   try { localStorage.setItem('letra', passo); } catch (e) { }
 }
-$('#lmais').onclick = () => { passo = Math.min(PASSOS.length - 1, passo + 1); aplicaLetra(); };
+$('#lmais').onclick = () => { passo = Math.min(LETRAS.length - 1, passo + 1); aplicaLetra(); };
 $('#lmenos').onclick = () => { passo = Math.max(0, passo - 1); aplicaLetra(); };
 aplicaLetra();
+
+/* ---------------- o quadro da primeira tela ----------------
+   Cada ficha aberta conta como pedra conhecida, e isso fica no aparelho. */
+let vistas = [];
+try { vistas = (JSON.parse(localStorage.getItem('vistas')) || []).filter(n => porNome(n) >= 0); } catch (e) { }
+const jaViu = p => vistas.includes(p.nome);
+
+$('#quadro').innerHTML = DADOS.map((p, i) =>
+  `<button class="slot" data-n="${i}" aria-label="${p.nome}">${foto(p, '', '')}</button>`).join('');
+$$('.slot').forEach(b => {
+  const n = +b.dataset.n;
+  b.onclick = () => abrir(n);
+  b.onmouseenter = b.onfocus = () => { $('#qnome').textContent = DADOS[n].nome; };
+});
+$('#quadro').onmouseleave = legendaQuadro;
+function legendaQuadro() { $('#qnome').textContent = 'As 30 pedras, na ordem do quadro'; }
+legendaQuadro();
+
+function pintaVistas() {
+  $$('.slot').forEach(b => {
+    const p = DADOS[+b.dataset.n];
+    b.classList.toggle('vista', jaViu(p));
+    b.setAttribute('aria-label', p.nome + (jaViu(p) ? ', já vista' : ''));
+  });
+  $$('.pd').forEach(b => b.classList.toggle('vista', jaViu(DADOS[+b.dataset.n])));
+  const n = vistas.length, tot = DADOS.length;
+  $('#progresso').innerHTML = `
+    <span>${n === 0 ? 'Você ainda não abriu nenhuma pedra.'
+      : n === tot ? 'Você já conhece o quadro inteiro.'
+        : `Você já conhece <b>${n}</b> de ${tot} pedras.`}</span>
+    <i class="pbarra"><i style="width:${n / tot * 100}%"></i></i>`;
+}
+function marcaVista(p) {
+  if (!jaViu(p)) {
+    vistas.push(p.nome);
+    try { localStorage.setItem('vistas', JSON.stringify(vistas)); } catch (e) { }
+  }
+  pintaVistas();
+}
+/* a surpresa e sempre uma pedra que voce ainda nao abriu, enquanto houver */
+$('#surpresa').onclick = () => {
+  const novas = TODAS.filter(i => !jaViu(DADOS[i])), de = novas.length ? novas : TODAS;
+  abrir(de[Math.floor(Math.random() * de.length)]);
+};
 
 /* ---------------- galeria ---------------- */
 let filtro = 'todas', busca = '', ordem = 'quadro';
@@ -180,17 +300,25 @@ function pinta() {
     : '<p class="vazio">Nenhuma pedra com esse nome.<br>Tente outra palavra.</p>';
 
   $$('.pd').forEach(b => b.onclick = () => abrir(+b.dataset.n, lista.map(p => p.i)));
+  pintaVistas();
 }
 
 /* ---------------- detalhe ---------------- */
 function escala(lo, hi, cor) {
   let o = '';
   for (let i = 1; i <= 10; i++)
-    o += i >= lo && i <= hi ? `<i class="cel on" style="background:${cor}"></i>`
-      : i < lo ? `<i class="cel mid" style="background:${cor}"></i>`
-        : '<i class="cel"></i>';
+    o += `<i class="cel ${i >= lo && i <= hi ? 'on' : i < lo ? 'mid' : ''}"${i <= hi ? ` style="background:${cor}"` : ''}></i>`;
   return o;
 }
+/* a dureza dita com coisas que todo mundo conhece */
+const naPratica = p =>
+  p.hi <= 2 ? 'A sua unha risca esta pedra.'
+    : p.dlab === '2,5' ? 'Tem quase a mesma dureza da sua unha.'
+    : p.hi <= 3 ? 'Mais dura que a unha, mas uma moeda de cobre já risca.'
+      : p.lo >= 6 ? 'Ela risca o vidro.'
+        : p.lo >= 5 ? 'Tem quase a mesma dureza do vidro.'
+          : p.hi >= 7 ? 'De um lado risca o vidro, do outro não.'
+            : 'O vidro é mais duro que ela.';
 const losango = c => `<svg viewBox="0 0 16 16" class="bu"><polygon points="8,1 15,8 8,15 1,8" fill="${c}" stroke="#241F1A" stroke-width="2"/></svg>`;
 
 let atual = 0;
@@ -216,36 +344,46 @@ function mostraFicha(i) {
   const jaAberta = !$('#ov').hidden, lado = document.activeElement.dataset.p;
   atual = i;
   const p = DADOS[i];
+  marcaVista(p);
+  cala();
+  const irmas = DADOS.filter(o => o !== p && MESMO_MINERAL.some(f => f.includes(o.nome) && f.includes(p.nome)));
   $('#det').innerHTML = `
-    <div class="det-top">
-      <span class="badge" style="background:${p.cor}">${marca(p.grupo, '#fff')}${p.grupo.toUpperCase()}</span>
+    <div class="det-top" style="background:${p.cor}">
+      <div><span class="badge">${marca(p.grupo, '#fff')}${p.grupo}</span><h2 id="detn">${p.nome}</h2></div>
+      ${temVoz() ? '<button class="ouvir" aria-pressed="false">Ouvir</button>' : ''}
       <button class="fechar" aria-label="Fechar">&times;</button>
     </div>
-    <h2 id="detn">${p.nome}</h2>
     <div class="det-body">
       <div>
         ${foto(p, 'dfoto')}
-        <div class="credito">${p.svg.replace('<svg ', '<svg aria-hidden="true" ')}<span>${p.autor ? 'Foto de ' + p.autor + (p.licenca ? ' &middot; ' + p.licenca : '') + ' &middot; Wikimedia Commons' : ''}</span></div>
+        <p class="credito">${p.autor ? 'Foto de ' + p.autor + (p.licenca ? ' &middot; ' + p.licenca : '') + ' &middot; Wikimedia Commons' : ''}</p>
+        ${irmas.length ? `<div class="irmas"><h3>Tem o mesmo mineral</h3><div class="tags">${irmas.map(o =>
+    `<button class="tag" data-i="${DADOS.indexOf(o)}">${o.nome}</button>`).join('')}</div></div>` : ''}
       </div>
       <div>
         <div class="hard">
-          <div class="hrow"><span class="hlab">DUREZA</span><span class="hval" style="color:${p.cor}">${p.dlab}</span></div>
+          <div class="hrow"><span class="hlab">Dureza</span><span class="hval" style="color:${p.cor}">${p.dlab}</span><span class="hpr">${naPratica(p)}</span></div>
           <div class="scale" aria-hidden="true">${escala(p.lo, p.hi, p.cor)}</div>
-          <div class="ends"><span>1 &middot; mole como talco</span><span>10 &middot; duro como diamante</span></div>
+          <div class="ends"><span>1 &middot; talco</span><span>10 &middot; diamante</span></div>
         </div>
         <ul class="curio">${p.cur.map(t => `<li>${losango(p.cor)}<span>${t}</span></li>`).join('')}</ul>
       </div>
     </div>
     <div class="nav2">
       <button class="nv" data-p="-1">&larr; ${DADOS[vizinha(-1)].nome}</button>
+      <button class="nv" id="disputa">Pôr numa disputa</button>
       <button class="nv" data-p="1">${DADOS[vizinha(1)].nome} &rarr;</button>
     </div>`;
+  $$('#det .tag').forEach(b => b.onclick = () => vai(endFicha(+b.dataset.i), true, history.state));
+  if ($('#det .ouvir')) $('#det .ouvir').onclick = e =>
+    ouvir(e.currentTarget, [p.nome + '. ' + p.grupo + '.', 'Dureza ' + p.dlab + '. ' + naPratica(p), ...p.cur]);
+  $('#disputa').onclick = () => { quemAbriu = null; disputa[0] = i; if (disputa[1] === i) disputa[1] = porNome(p.nome === 'Talco' ? 'Quartzo incolor' : 'Talco'); pintaDuelo(); vai('dureza', true); };
   $('#ov').hidden = false;
   document.body.style.overflow = 'hidden';
   /* o resto da pagina fica parado: o Tab nao escapa para tras da ficha */
   [$('.top'), $('main')].forEach(e => { e.inert = true; });
   $('.fechar').onclick = fechar;
-  $$('.nv').forEach(b => b.onclick = () => troca(+b.dataset.p));
+  $$('.nv[data-p]').forEach(b => b.onclick = () => troca(+b.dataset.p));
   const alvo = jaAberta && lado ? $(`.nv[data-p="${lado}"]`) : $('.fechar');
   alvo.focus({ preventScroll: true });
   $('#det').scrollTop = 0;
@@ -254,6 +392,7 @@ function mostraFicha(i) {
 function escondeFicha() {
   if ($('#ov').hidden) return;
   $('#ov').hidden = true;
+  cala();
   document.body.style.overflow = '';
   [$('.top'), $('main')].forEach(e => { e.inert = false; });
   if (quemAbriu && quemAbriu.isConnected) quemAbriu.focus({ preventScroll: true });
@@ -285,6 +424,56 @@ $$('.tag, .f7, .pf').forEach(el => {
   if (i >= 0) comoBotao(el, () => abrir(i));
   else el.style.cursor = 'default';
 });
+
+/* ---------------- quem risca quem ---------------- */
+let disputa = [porNome('Quartzo incolor'), porNome('Talco')];
+const opcoes = DADOS.map((p, i) => [p.nome, i]).sort((a, b) => sem(a[0]).localeCompare(sem(b[0])));
+['a', 'b'].forEach((l, k) => {
+  $('#dl' + l).innerHTML = `
+    <div class="dft"></div>
+    <select aria-label="${k ? 'Segunda' : 'Primeira'} pedra">${opcoes.map(([n, i]) => `<option value="${i}">${n}</option>`).join('')}</select>
+    <p class="ddz"></p>`;
+  $('#dl' + l + ' select').onchange = e => { disputa[k] = +e.target.value; pintaDuelo(); };
+});
+const RISCO = '<svg class="risco" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="M14,72 L38,52 L46,60 L88,24"/></svg>';
+function pintaDuelo() {
+  const [a, b] = disputa.map(i => DADOS[i]);
+  let ganha = null, titulo, texto;
+  if (a === b) { titulo = 'Mesma pedra'; texto = 'Escolha duas pedras diferentes.'; }
+  else if (separadas(a, b)) {
+    ganha = a.lo > b.hi ? a : b;
+    const perde = ganha === a ? b : a;
+    titulo = `${ganha.nome} ganha`;
+    texto = `A dureza de ${ganha.nome} é ${ganha.dlab}, e a de ${perde.nome} é ${perde.dlab}. Esfregando as duas, só a segunda fica riscada.`;
+  } else if (a.dlab === b.dlab) {
+    titulo = 'Empate'; texto = `As duas têm dureza ${a.dlab}. Uma quase não consegue marcar a outra.`;
+  } else {
+    titulo = 'Depende do pedaço'; texto = `Uma tem dureza ${a.dlab} e a outra ${b.dlab}. São tão próximas que o resultado muda de um pedaço para outro.`;
+  }
+  [a, b].forEach((p, k) => {
+    const el = $('#dl' + 'ab'[k]);
+    el.className = 'dlado' + (ganha ? (p === ganha ? ' ganha' : ' perde') : '');
+    $('.dft', el).innerHTML = foto(p, '') + (ganha && p !== ganha ? RISCO : '');
+    $('select', el).value = disputa[k];
+    $('.ddz', el).textContent = 'dureza ' + p.dlab;
+  });
+  $('#dres').innerHTML = `<h2>${titulo}</h2><p>${texto}</p>`;
+}
+$('#dsorte').onclick = () => { disputa = sorteia(TODAS, 2); pintaDuelo(); };
+
+/* a regua: do diamante, em cima, ate o talco, embaixo */
+const MOHS = { 7: 'quartzo', 6: 'ortoclásio', 5: 'apatita', 4: 'fluorita', 3: 'calcita', 2: 'gipsita', 1: 'talco' };
+const MARCAS = { 6: ['5,5', 'vidro de janela'], 4: ['3,5', 'moeda de cobre'], 3: ['2,5', 'a sua unha'], 7: ['6,5', 'lima de aço'] };
+$('#regua').innerHTML = `
+  <div class="rl vazia"><span class="rn">8 a 10</span><div class="rc"><p>Topázio, coríndon e diamante. Nenhuma pedra do seu quadro chega aqui.</p></div></div>` +
+  [7, 6, 5, 4, 3, 2, 1].map(n => {
+    const ps = DADOS.map((p, i) => ({ ...p, i })).filter(p => p.lo === n || (p.dlab === '7' && n === 7));
+    return `<div class="rl"><span class="rn d${n}">${n}<small>${MOHS[n]}</small></span>
+      <div class="rc">${ps.length ? ps.map(p => `<button class="pf" data-n="${p.i}">${foto(p, '', '')}<span>${p.nome}${p.lo !== p.hi ? ` <em>${p.dlab}</em>` : ''}</span></button>`).join('')
+        : '<p>Nenhuma do seu quadro.</p>'}</div></div>` +
+      (MARCAS[n] ? `<div class="rm"><b>${MARCAS[n][0]}</b> ${MARCAS[n][1]}</div>` : '');
+  }).join('');
+$$('#regua .pf').forEach(b => b.onclick = () => abrir(+b.dataset.n));
 
 /* ---------------- jogos ---------------- */
 const TOTAL = 10;
@@ -319,6 +508,12 @@ const FAMILIAS = [
   ['Talco', 'Esteatito'],
   ['Dolomito', 'Dolomito com hematita', 'Hematita']
 ];
+/* o que a ficha mostra. E outra lista porque a de cima e so para o jogo: la o
+   dolomito e a hematita andam juntos para nao confundir, mas nao sao parentes. */
+const MESMO_MINERAL = [
+  [...FAMILIAS[0], 'Quartzito'], FAMILIAS[1], FAMILIAS[2],
+  ['Dolomito', 'Dolomito com hematita'], ['Hematita', 'Dolomito com hematita']
+];
 const parente = (a, b) => a === b || prim(a.nome) === prim(b.nome) ||
   FAMILIAS.some(f => f.includes(a.nome) && f.includes(b.nome));
 const outrasQue = p => DADOS.filter(o => !parente(o, p));
@@ -327,6 +522,15 @@ const CUR_VAGAS = ['ferve quando leva vinagre', 'sensacao de sabonete molhado',
   'esculpir com uma faca', 'riscar um vidro', 'risca vidro', 'ponta de um prego',
   'polimento muito liso', 'completamente opaco', 'bem perto de derreter',
   'escorregadia ao toque', 'vira piso, bancada'];
+
+/* A dica so serve se nao disser o nome da pedra. Antes olhavamos so a
+   primeira palavra, entao "o rosa vai clareando" passava e entregava o
+   Quartzo rosa. Agora nenhuma palavra do nome pode aparecer. */
+/* e a que comeca falando de uma frase anterior, sozinha, nao faz sentido */
+const SOLTA = /^(isso|ess[ea]s?|por causa disso|foi por causa dess|mesmo depois disso|ao mesmo tempo)/;
+const escondida = p => p.cur.filter(c => !SOLTA.test(sem(c)) &&
+  !palavrasDoNome(p.nome).some(w => sem(c).includes(w)) &&
+  !CUR_VAGAS.some(v => sem(c).includes(v)));
 
 /* --- jogo 1: as pedras do quadro --- */
 function jogoPedras() {
@@ -362,12 +566,6 @@ function jogoPedras() {
 
 /* --- jogo 2: curiosidades, familias e dureza --- */
 function jogoMais() {
-  /* A dica so serve se nao disser o nome da pedra. Antes olhavamos so a
-     primeira palavra, entao "o rosa vai clareando" passava e entregava o
-     Quartzo rosa. Agora nenhuma palavra do nome pode aparecer. */
-  const escondida = p => p.cur.filter(c =>
-    !palavrasDoNome(p.nome).some(w => sem(c).includes(w)) &&
-    !CUR_VAGAS.some(v => sem(c).includes(v)));
   const tipos = baralha([...Array(TOTAL)].map((_, i) => i % 3)), tira = monte();
   const vez = baralha(GRUPOS);   // cada pergunta de familia usa uma familia diferente
   return tipos.map(t => {
@@ -431,10 +629,62 @@ function jogoMine() {
   return baralha([...pares, ...fixas]);
 }
 
+/* --- jogo 4: detetive ---
+   Cinco pedras escondidas. A primeira pista vale 3 pontos, a segunda 2, a
+   terceira 1: arriscar cedo rende mais. */
+let casos = [], caso = 0, pontos = 0, pistas = 1;
+function jogoDetetive() {
+  const tira = monte();
+  casos = [...Array(5)].map(() => {
+    const p = tira(o => escondida(o).length >= 1);
+    const [x, y] = sorteia(escondida(p), 2);
+    const familia = `É ${FRASE[p.grupo]}`, dureza = `dureza é ${p.dlab}. ${naPratica(p)}`;
+    return {
+      pedra: p, opts: baralha([p, ...sorteia(outrasQue(p), 5)]),
+      /* com uma curiosidade so, a familia e a dureza viram duas pistas */
+      pistas: y ? [`${familia}, e a ${dureza}`, x, y] : [familia + '.', 'A ' + dureza, x]
+    };
+  });
+  caso = 0; pontos = 0; pistas = 1; erradas = [];
+  mostraCaso();
+}
+function mostraCaso() {
+  const c = casos[caso], vale = 4 - pistas;
+  $('#quiz').innerHTML = `
+    <div class="placar"><span>Detetive &middot; pedra <b>${caso + 1}</b> de ${casos.length}</span><span>pontos <b>${pontos}</b></span></div>
+    <div class="barra"><i style="width:${caso / casos.length * 100}%"></i></div>
+    <p class="perg" id="perg" tabindex="-1">Que pedra é esta?</p>
+    <ol class="pistas">${c.pistas.slice(0, pistas).map(t => `<li>${t}</li>`).join('')}</ol>
+    ${pistas < 3 ? `<button class="nv" id="mais">Quero mais uma pista (acertar passa a valer ${vale - 1})</button>` : ''}
+    <div class="opts seis">${c.opts.map((o, i) => `<button class="opt foto" data-o="${i}">${foto(o, 'qopt', '')}<span>${o.nome}</span></button>`).join('')}</div>
+    <div id="resp" role="status"></div>
+    <button class="sair" id="sair">Sair deste jogo</button>`;
+  $('#sair').onclick = () => { telaInicial(); proTopo(); };
+  if ($('#mais')) $('#mais').onclick = () => { pistas++; mostraCaso(); };
+  $('#perg').focus({ preventScroll: true });
+  proTopo();
+  $$('.opt').forEach(b => b.onclick = () => {
+    const certo = c.opts[+b.dataset.o] === c.pedra;
+    if (certo) pontos += vale; else erradas.push(c.pedra);
+    $$('.opt').forEach((o, j) => {
+      o.disabled = true;
+      if (c.opts[j] === c.pedra) o.classList.add('certo'); else if (o === b) o.classList.add('errado');
+    });
+    if ($('#mais')) $('#mais').remove();
+    $('#resp').innerHTML = `
+      <div class="resp ${certo ? 'ok' : 'no'}">${foto(c.pedra, 'rfoto', '')}<b>${certo ? `Acertou! Mais ${vale} ${vale === 1 ? 'ponto' : 'pontos'}.` : 'Era ' + c.pedra.nome + '.'}</b>${c.pistas[2]}</div>
+      <button class="cta" id="prox" style="margin-top:18px">${caso === casos.length - 1 ? 'Ver o resultado' : 'Próxima pedra'}</button>`;
+    $('#prox').onclick = () => { caso++; pistas = 1; caso < casos.length ? mostraCaso() : telaFinal(pontos, 15); };
+    mostraResposta();
+  });
+}
+
+const capa = (...n) => n.map(x => foto(achaPedra(x), '', '')).join('');
 const JOGOS = [
-  { nome: 'As pedras do quadro', sub: 'Dureza, família e nome das trinta pedras.', faz: jogoPedras },
-  { nome: 'Curiosidades', sub: 'Dez perguntas novas, com as coisas estranhas de cada pedra.', faz: jogoMais },
-  { nome: 'No Minecraft', sub: 'Os blocos do jogo e as pedras de verdade por trás deles.', faz: jogoMine }
+  { nome: 'As pedras do quadro', sub: 'Dez perguntas de dureza, família e nome.', max: 10, faz: jogoPedras, capa: () => capa('Ametista', 'Granito', 'Prásio') },
+  { nome: 'Curiosidades', sub: 'Dez perguntas com as coisas estranhas de cada pedra.', max: 10, faz: jogoMais, capa: () => capa('Obsidiana', 'Cianita', 'Mica') },
+  { nome: 'No Minecraft', sub: 'Os blocos do jogo e as pedras de verdade por trás deles.', max: 10, faz: jogoMine, capa: () => [0, 5, 7].map(i => MINE[i].bloco).join('') },
+  { nome: 'Detetive', sub: 'Cinco pedras escondidas. Quanto menos pistas, mais pontos.', max: 15, joga: jogoDetetive, capa: () => '<span class="lupa">?</span>' + capa('Hematita', 'Selenita') }
 ];
 
 /* o melhor resultado de cada jogo fica guardado no aparelho */
@@ -442,25 +692,26 @@ let recordes = {};
 try { recordes = JSON.parse(localStorage.getItem('recordes')) || {}; } catch (e) { }
 
 function telaInicial() {
+  $('#quiz').className = 'quiz solto';
   $('#quiz').innerHTML = `
-    <h2>Jogo das pedras</h2>
-    <p class="sub">Três jogos, dez perguntas cada um. Sem tempo e sem pressa: dá para pensar à vontade e repetir quantas vezes quiser.</p>
     <div class="jgrid">${JOGOS.map((j, i) => `
       <button class="jcard" data-j="${i}">
-        <span class="jnum">jogo ${i + 1}</span>
-        <b>${j.nome}</b>
-        <span class="jsub">${j.sub}</span>
-        ${recordes[i] ? `<span class="jrec">Seu melhor: ${recordes[i]} de ${TOTAL}</span>` : ''}
+        <span class="jcapa j${i}">${j.capa()}</span>
+        <span class="jt"><b>${j.nome}</b><span class="jsub">${j.sub}</span>
+        ${recordes[i] ? `<span class="jrec">Seu melhor: ${recordes[i]} de ${j.max}</span>` : ''}</span>
       </button>`).join('')}</div>`;
   $$('.jcard').forEach(b => b.onclick = () => comeca(+b.dataset.j));
 }
 
 function comeca(i) {
-  jogo = i; q = 0; acertos = 0; erradas = []; perguntas = JOGOS[i].faz(); mostra();
+  jogo = i;
+  $('#quiz').className = 'quiz';
+  if (JOGOS[i].joga) return JOGOS[i].joga();
+  q = 0; acertos = 0; erradas = []; perguntas = JOGOS[i].faz(); mostra();
 }
 
 function mostra() {
-  if (q >= TOTAL) return telaFinal();
+  if (q >= TOTAL) return telaFinal(acertos, TOTAL);
   const p = perguntas[q];
   const duo = p.tipo === 'dureza' || p.opts.some(o => o.img);
   $('#quiz').innerHTML = `
@@ -496,23 +747,32 @@ function responde(i) {
     </div>
     <button class="cta" id="prox" style="margin-top:18px">${q === TOTAL - 1 ? 'Ver o resultado' : 'Próxima'}</button>`;
   $('#prox').onclick = () => { q++; mostra(); };
-  $('#prox').focus();
+  mostraResposta();
 }
 
-function telaFinal() {
-  const recorde = acertos > (recordes[jogo] || 0);
+/* rola so o necessario para a explicacao aparecer, sem esconder as opcoes a toa */
+function mostraResposta() {
+  const b = $('#prox');
+  b.focus({ preventScroll: true });
+  const falta = b.getBoundingClientRect().bottom + 24 - innerHeight;
+  const sobra = $('#resp').getBoundingClientRect().top - $('.top').offsetHeight - 8;
+  if (falta > 0) scrollBy(0, Math.min(falta, sobra));
+}
+
+function telaFinal(fez, max) {
+  const recorde = fez > (recordes[jogo] || 0);
   if (recorde) {
-    recordes[jogo] = acertos;
+    recordes[jogo] = fez;
     try { localStorage.setItem('recordes', JSON.stringify(recordes)); } catch (e) { }
   }
-  const msg = acertos === TOTAL ? 'Perfeito. Você acertou todas.'
-    : acertos >= 7 ? 'Muito bom. Já dá para explicar essas pedras para alguém.'
-      : acertos >= 4 ? 'Nada mal. Dá uma olhada nas fichas e tente de novo.'
+  const msg = fez === max ? 'Perfeito. Você acertou todas.'
+    : fez >= max * .7 ? 'Muito bom. Já dá para explicar essas pedras para alguém.'
+      : fez >= max * .4 ? 'Nada mal. Dá uma olhada nas fichas e tente de novo.'
         : 'Tudo bem, essas pedras são difíceis mesmo. Leia as fichas e volte aqui.';
   $('#quiz').innerHTML = `
-    <h2 id="perg" tabindex="-1">${acertos} de ${TOTAL}</h2>
+    <h2 id="perg" tabindex="-1">${fez} de ${max}${JOGOS[jogo].joga ? ' pontos' : ''}</h2>
     <p class="fim2">${msg}${recorde ? '<br><b>É o seu melhor resultado neste jogo.</b>' : ''}</p>
-    <div class="barra"><i style="width:${(acertos / TOTAL) * 100}%"></i></div>
+    <div class="barra"><i style="width:${(fez / max) * 100}%"></i></div>
     ${erradas.length ? `<div class="rever"><p class="pfti">Vale rever estas pedras</p>
       <div class="pfrow">${erradas.map(p => `<button class="pf" data-n="${DADOS.indexOf(p)}">${foto(p, '', '')}<span>${p.nome}</span></button>`).join('')}</div></div>` : ''}
     <div class="fimb">
@@ -527,6 +787,7 @@ function telaFinal() {
 }
 
 pinta();
+pintaDuelo();
 $('.chip').style.background = 'var(--tinta)';
 telaInicial();
 

@@ -165,8 +165,9 @@ def secao(foto_de):
     for i, (nome_mc, pedra, _, texto) in enumerate(PARES):
         linhas.append(
             '<button class="mcrow" data-pedra="%s">'
-            '<span class="mcmidia"><span class="mcbloco" data-bloco="%d"></span><span class="mcx">&rarr;</span><span class="mcfoto">%s</span></span>'
-            '<span class="mctxt"><b class="mcti">%s <span class="mcar">&rarr;</span> %s</b>'
+            '<span class="mcmidia"><span class="mcbloco" data-bloco="%d"></span>'
+            '<span class="mcfoto">%s</span></span>'
+            '<span class="mctxt"><b class="mcti">%s</b><span class="mcreal">Na vida real: %s</span>'
             '<span class="mcd">%s</span></span></button>'
             % (pedra, i, foto_de(pedra), nome_mc, pedra, texto))
 
@@ -174,16 +175,11 @@ def secao(foto_de):
         return "".join('<li><b>%s</b> %s</li>' % (t, d) for t, d in itens)
 
     return (
-        '<div class="texto">'
-        '<h2>As pedras do Minecraft existem</h2>'
-        '<p class="lead">Quase tudo que você quebra com a picareta tem um nome de verdade, e '
-        'várias dessas pedras estão no seu quadro. O jogo não copiou tudo certinho, mas acertou '
-        'mais do que parece. Toque num par para abrir a pedra de verdade.</p></div>'
         '<div class="mclista">%s</div>'
-        '<div class="card-plain mcnota"><h3>O que o jogo acertou</h3>'
+        '<div class="dual mcnotas"><div class="mcnota sim"><h3>O que o jogo acertou</h3>'
         '<ul class="mclist">%s</ul></div>'
-        '<div class="card-plain mcnota"><h3>O que o jogo inventou</h3>'
-        '<ul class="mclist">%s</ul></div>'
+        '<div class="mcnota nao"><h3>O que o jogo inventou</h3>'
+        '<ul class="mclist">%s</ul></div></div>'
         % ("".join(linhas), lista(ACERTA), lista(INVENTOU)))
 
 

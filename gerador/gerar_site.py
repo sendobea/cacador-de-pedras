@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Gera o site a partir do mesmo conteudo do livro."""
+"""Junta os textos, as fotos, os desenhos e as pecas da pagina no docs/index.html."""
 import json, re, runpy, sys, io, os, unicodedata
 from urllib.parse import quote
 
@@ -14,6 +14,7 @@ def caminho(*partes):
 
 sys.path.insert(0, AQUI or ".")
 
+import cenas
 import minecraft
 G = runpy.run_path(os.path.join(AQUI, "conteudo.py"), run_name="conteudo")
 
@@ -125,20 +126,32 @@ def creditos():
             'guardadas no Wikimedia Commons. Abaixo, o autor e a licença de cada uma.</p>'
             '<ul class="credl">%s</ul></details>' % "".join(linhas)) + TEXTO_FONTE
 
-# o ciclo vira clicavel
-ciclo = bloco("ciclo")
-for alvo, marca in (("mag", '<rect x="268" y="24"'),
-                    ("sed", '<rect x="268" y="210"'),
-                    ("met", '<rect x="20" y="210"')):
-    ciclo = ciclo.replace(marca, marca.replace("<rect", '<rect class="hot" data-ir="%s"' % alvo))
 
-ABAS = [("ciclo", "O ciclo", ciclo),
+def desmontado(chave, desenho):
+    """O celular e a casa: troca o desenho simples do conteudo.py pelo grande, e
+    cada item da lista vira um botao que acende a sua parte no desenho."""
+    h = re.sub(r'<svg .*?</svg>', lambda _: desenho, bloco(chave), count=1, flags=re.S)
+    n = iter(range(99))
+    h = re.sub(r'<div class="dv"><b>(.*?)</b><span>(.*?)</span></div>',
+               lambda m: '<button class="dv" data-liga="%d" aria-pressed="false"><b>%s</b>'
+                         '<span>%s</span></button>' % (next(n), m[1], m[2]), h, flags=re.S)
+    return h.replace('class="dev"', 'class="dev desm"')
+
+
+def quartzos():
+    """Na aba do quartzo, a foto de cada pedra no lugar da bolinha de cor."""
+    return re.sub(r'<div class="f7"><span class="sw"[^>]*></span>(.*?)</div>',
+                  lambda m: '<button class="pf">%s<span>%s</span></button>' % (img(m[1]), m[1]),
+                  bloco("mesma"))
+
+
+ABAS = [("ciclo", "O ciclo", cenas.ciclo()),
         ("mag", "Magmática", bloco("mag")),
         ("sed", "Sedimentar", bloco("sed")),
         ("met", "Metamórfica", bloco("met")),
-        ("mesma", "Quartzo", bloco("mesma")),
-        ("cel", "No celular", bloco("cel")),
-        ("casa", "Na casa", bloco("casa")),
+        ("mesma", "Quartzo", quartzos()),
+        ("cel", "No celular", desmontado("cel", cenas.CELULAR)),
+        ("casa", "Na casa", desmontado("casa", cenas.CASA)),
         ("solo", "O solo", bloco("solo"))]
 
 GRUPO_ABA = {"mag": G["RMG"], "sed": G["RSD"], "met": G["RMT"]}
@@ -168,22 +181,27 @@ def foto_de(nome):
     return d["svg"] if d else ""
 
 
-def exemplos(chave):
-    """Tira de fotos reais das pedras daquela familia, clicaveis."""
-    grupo = GRUPO_ABA[chave]
-    itens = [d for d in DADOS if d["grupo"] == grupo and d["foto"]][:6]
-    if not itens:
-        return ""
-    botoes = "".join(
-        '<button class="pf">%s<span>%s</span></button>'
-        % (img(d["nome"]), d["nome"]) for d in itens)
-    return ('<div class="pfbox"><p class="pfti">As suas pedras desta família '
-            '&mdash; clique para ver cada uma</p><div class="pfrow">%s</div></div>' % botoes)
+def tira(nomes, titulo):
+    """Uma tira de fotos clicaveis."""
+    botoes = "".join('<button class="pf">%s<span>%s</span></button>' % (img(n), n) for n in nomes)
+    return ('<div class="pfbox"><p class="pfti">%s</p><div class="pfrow">%s</div></div>'
+            % (titulo, botoes))
 
 
-ABAS = [(k, t, h + exemplos(k) if k in GRUPO_ABA else h) for k, t, h in ABAS]
+EXTRA = {k: tira([d["nome"] for d in DADOS if d["grupo"] == grupo], "As suas pedras desta família")
+         for k, grupo in GRUPO_ABA.items()}
+EXTRA["casa"] = tira(["Granito", "Mármore", "Ardósia", "Quartzito", "Calcário", "Hematita",
+                      "Selenita", "Microclínio", "Talco"], "Pedras do seu quadro que estão nesta casa")
+ABAS = [(k, t, h + EXTRA.get(k, "")) for k, t, h in ABAS]
 
-subnav = "".join('<button class="sb" data-ab="%s">%s</button>' % (k, t) for k, t, _ in ABAS)
+def botoes_aba(chaves):
+    return "".join('<button class="sb" data-ab="%s">%s</button>' % (k, t)
+                   for k, t, _ in ABAS if k in chaves)
+
+
+subnav = ('<div class="sgrupo"><span class="srot">As rochas</span>%s</div>'
+          '<div class="sgrupo"><span class="srot">No dia a dia</span>%s</div>'
+          % (botoes_aba(("ciclo", "mag", "sed", "met")), botoes_aba(("mesma", "cel", "casa", "solo"))))
 painel = "".join('<div class="pane" id="ab-%s">%s</div>' % (k, h) for k, _, h in ABAS)
 
 PLURAL = {"Mineral": "minerais", "Rocha magmática": "magmáticas",
@@ -197,11 +215,36 @@ marca = G["marca"]
 FORMAS_JS = {g: G["FORMAS"][g.replace("Rocha ", "").capitalize()
                             if g.startswith("Rocha ") else g] for g in CORES}
 
+FRASES = {"Mineral": "Ingredientes puros da Terra.", "Rocha magmática": "Nascem do fogo.",
+          "Rocha sedimentar": "Nascem de camadas.", "Rocha metamórfica": "Nascem de um aperto."}
+CAPA_FAMILIA = {"Mineral": "Ametista", "Rocha magmática": "Obsidiana",
+                "Rocha sedimentar": "Calcário", "Rocha metamórfica": "Gnaisse"}
+
 atalhos = "".join(
-    '<button class="fam" data-g="%s" style="--c:%s"><b>%d</b>'
-    '<span>%s%s</span></button>'
-    % (g, CORES[g], n, marca(g, CORES[g]), PLURAL[g])
+    '<button class="fam" data-g="%s" style="--c:%s">%s<span class="famt"><b>%d %s</b>'
+    '<span>%s</span></span>%s</button>'
+    % (g, CORES[g], marca(g, "#fff"), n, PLURAL[g], FRASES[g],
+       img(CAPA_FAMILIA[g]).replace(' alt="Foto de %s"' % CAPA_FAMILIA[g], ' alt=""'))
     for g, n in CONTAS.items())
+
+
+def outros_ids(svg, fim):
+    """O mesmo desenho duas vezes na pagina: a copia ganha ids proprios, senao
+    ela usa as cores do original, que somem quando a aba dele esta fechada."""
+    return re.sub(r'(id="|url\(#)([\w-]+)', lambda m: m[1] + m[2] + fim, svg)
+
+
+CAMINHOS = "".join(
+    '<button class="cam" data-go="%s"><span class="camd">%s</span><b>%s</b><span>%s</span></button>'
+    % x for x in (
+        ("nascem", outros_ids(G["I_MAGMA"], "2"), "Como nascem",
+         "Siga uma pedra do vulcão até o fundo do mar."),
+        ("dureza", img("Quartzo incolor").replace("Foto de Quartzo incolor", ""), "Quem risca quem?",
+         "Ponha duas pedras para disputar."),
+        ("mine", '<span data-bloco="0"></span>', "No Minecraft",
+         "O que o jogo acertou e o que inventou."),
+        ("jogo", outros_ids(G["LOGO_CAPA"], "2"), "Jogos",
+         "Quatro jogos, sem tempo e sem pressa.")))
 
 _fim = bloco("fim")
 _i = _fim.index('<p class="end">')
@@ -227,7 +270,7 @@ OUT = (TPL.replace("/*@FONTES@*/", FONTES)
           .replace("<!--@MINECRAFT@-->", minecraft.secao(foto_de))
           .replace("<!--@LOGO@-->", G["LOGO_TOPO"])
           .replace("<!--@HEROART@-->",
-                   G["LOGO_CAPA"].replace('class="cv-art"', 'class="hero-art"'))
+                   G["LOGO_CAPA"].replace('class="cv-art"', 'class="hero-art" aria-hidden="true"'))
           .replace("<!--@SUBNAV@-->", subnav)
           .replace("<!--@PAINEL@-->", painel)
           .replace("<!--@ATALHOS@-->", atalhos)
@@ -235,6 +278,8 @@ OUT = (TPL.replace("/*@FONTES@*/", FONTES)
           .replace("<!--@FIM@-->", FIM_LISTA)
           .replace("<!--@FRASE@-->", FIM_FRASE)
           .replace("<!--@CREDITOS@-->", creditos())
+          .replace("<!--@CAMINHOS@-->", CAMINHOS)
+          .replace("/*@PASSOS@*/", json.dumps(cenas.PASSOS, ensure_ascii=False))
           .replace("/*@FOTOFRASE@*/", FOTOS.get("@frase", {}).get("uri", ""))
           .replace("<!--@LEGENDA@-->", "Na foto: %s, uma das pedras do seu quadro"
                    % FOTOS.get("@frase", {}).get("pedra", "").lower())
