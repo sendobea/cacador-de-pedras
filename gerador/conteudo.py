@@ -393,7 +393,7 @@ def bullets(items, cor):
     return o + '</ul>'
 
 
-CORES = {MIN: "#1F7A5E", RMG: "#C94A14", RSD: "#A8761A", RMT: "#3C50A0"}
+CORES = {MIN: "#1F7A5E", RMG: "#C94A14", RSD: "#8A5F0E", RMT: "#3C50A0"}
 
 # --- 1 capa
 page("cover", """
@@ -436,7 +436,7 @@ NUM["intro"] = page("plain", """
       <p class="eg">granito · basalto · gnaisse</p>
     </div>
   </div>
-  <p class="note">No seu quadro há 18 minerais e 12 rochas, e as rochas aparecem separadas em três grupos, de acordo com o jeito como nasceram. É disso que tratam as próximas páginas.</p>
+  <p class="note">No seu quadro há 18 minerais e 12 rochas, e as rochas aparecem separadas em três grupos, de acordo com o jeito como nasceram: do fogo, de camadas ou de um aperto.</p>
 </div>
 """)
 
@@ -460,7 +460,7 @@ NUM["ciclo"] = page("plain", """
   <text x="354" y="60" text-anchor="middle" class="nd" style="fill:#241F1A">MAGMÁTICA</text>
   <text x="354" y="84" text-anchor="middle" class="ns" fill="#4A4238">esfriou e endureceu</text>
 
-  <rect x="268" y="210" width="172" height="90" rx="14" fill="#A8761A" stroke="#241F1A" stroke-width="3.5"/>
+  <rect x="268" y="210" width="172" height="90" rx="14" fill="#8A5F0E" stroke="#241F1A" stroke-width="3.5"/>
   <text x="354" y="248" text-anchor="middle" class="nd">SEDIMENTAR</text>
   <text x="354" y="272" text-anchor="middle" class="ns" fill="#fff">virou pedacinhos</text>
 
@@ -523,7 +523,7 @@ NUM["mag"] = familia("Magmática", "#C94A14", "Nasce do fogo.", [
     ("Como reconhecer:", "os grãos ficam espalhados sem ordem nenhuma, sem formar listra nem camada."),
 ], ["obsidiana", "basalto", "granito"])
 
-NUM["sed"] = familia("Sedimentar", "#A8761A", "Nasce de camadas.", [
+NUM["sed"] = familia("Sedimentar", "#8A5F0E", "Nasce de camadas.", [
     (I_PEDACOS, "pedaços soltos"), (I_EMPILHAM, "empilham"), (I_PESO, "o peso cola")], [
     ("Primeiro viaja:", "a chuva e os rios quebram as rochas e carregam os pedaços até o fundo de um lago ou do mar."),
     ("Depois empilha:", "cada enchente traz mais material e deixa uma camada nova por cima da anterior."),
@@ -555,7 +555,7 @@ NUM["mesma"] = page("plain", """
 <div class="list">
   <div class="li"><b>Cristal grande e limpo:</b><span>a pedra fica transparente, como o quartzo incolor.</span></div>
   <div class="li"><b>Cristal grande e sujo:</b><span>a pedra fica colorida e ainda deixa passar um pouco de luz, como a ametista.</span></div>
-  <div class="li"><b>Cristal microscópico:</b><span>a pedra fica opaca, como a ágata e os dois jaspes.</span></div>
+  <div class="li"><b>Cristal microscópico:</b><span>a pedra fica opaca ou quase, como a ágata e os dois jaspes.</span></div>
 </div>
 <p class="note">A mesma coisa acontece em outras pedras do quadro: a <b>calcita mel</b> e a <b>calcita laranja</b> são a mesma calcita, só que uma tem mais ferro. E o <b>talco</b> e o <b>esteatito</b> são o mesmo mineral, um em pedaço solto e o outro em bloco maciço.</p>
 """)
@@ -601,7 +601,7 @@ NUM["casa"] = page("plain", """
   <path d="M74,112v46M48,135h52" stroke="#241F1A" stroke-width="2.5"/>
   <rect x="128" y="112" width="52" height="46" fill="#9FC7D9" stroke="#241F1A" stroke-width="3"/>
   <path d="M154,112v46M128,135h52" stroke="#241F1A" stroke-width="2.5"/>
-  <rect x="88" y="178" width="46" height="58" fill="#A8761A" stroke="#241F1A" stroke-width="3"/>
+  <rect x="88" y="178" width="46" height="58" fill="#8A5F0E" stroke="#241F1A" stroke-width="3"/>
   <circle cx="125" cy="208" r="4" fill="#241F1A"/>
   <path d="M46,258v30M174,258v30" stroke="#241F1A" stroke-width="4"/>
 </svg>

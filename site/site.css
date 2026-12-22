@@ -1,6 +1,6 @@
 :root{
-  --creme:#F8F4EA; --papel:#FFFDF8; --tinta:#241F1A; --cinza:#4A4238; --fraco:#7A7066;
-  --borda:#E2DACB; --u:1; --m:1; --e:calc(var(--u) * var(--m)); --verde:#1F7A5E; --laranja:#C94A14; --ocre:#A8761A; --azul:#3C50A0;
+  --creme:#F8F4EA; --papel:#FFFDF8; --tinta:#241F1A; --cinza:#4A4238; --fraco:#6E645A;
+  --borda:#E2DACB; --u:1; --m:1; --e:calc(var(--u) * var(--m)); --verde:#1F7A5E; --laranja:#C94A14; --ocre:#8A5F0E; --azul:#3C50A0;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -11,6 +11,15 @@ h1,h2,h3,.nd,.nl,.hz,.badge,.tag,.hval,.hlab,.exlab,.dvt,.cv-top,.f7,.brand,.kic
 p{margin:0}
 button,input,select{font-family:inherit;font-size:inherit;color:inherit}
 button{cursor:pointer}
+/* onde o teclado esta: um contorno bem visivel, so para quem usa o Tab */
+:focus-visible{outline:3.5px solid var(--azul);outline-offset:3px}
+.hero :focus-visible{outline-color:#fff}
+.hot:focus-visible{outline:none;stroke:var(--azul);stroke-width:7}
+#perg:focus{outline:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none !important}
+}
 
 /* ---------- topo ---------- */
 .top{position:sticky;top:0;z-index:40;background:var(--papel);border-bottom:3px solid var(--tinta);
@@ -60,6 +69,8 @@ main{max-width:1120px;margin:0 auto;padding:30px 22px 90px}
 .pane{display:none;background:var(--papel);border:3px solid var(--tinta);border-radius:20px;padding:32px 36px}
 .pane.on{display:block}
 .hot{cursor:pointer}
+/* as palavras ficam por cima do quadro: sem isto elas engolem o clique */
+.wide text{pointer-events:none}
 .hot:hover{filter:brightness(1.12)}
 
 /* ---------- blocos herdados do livro ---------- */
@@ -134,7 +145,7 @@ img.mini{width:126px;height:126px;object-fit:cover;border-radius:15px;
 .badge .mk{width:1.15em;height:1.15em}
 .tools{display:flex;gap:9px}
 #busca,#ordem{background:var(--papel);border:2.5px solid var(--borda);border-radius:11px;padding:8px 13px;font-size:calc(17px * var(--e))}
-#busca:focus,#ordem:focus{outline:none;border-color:var(--tinta)}
+#busca:focus,#ordem:focus{border-color:var(--tinta)}
 #busca{width:200px}
 .conta{font-size:calc(16.5px * var(--e));color:var(--fraco);margin-bottom:16px}
 
@@ -200,6 +211,19 @@ img.mini{width:126px;height:126px;object-fit:cover;border-radius:15px;
 .opt.errado{background:#F6E0D8;border-color:var(--laranja);opacity:.75}
 .opt .art{width:128px;height:auto}
 .opt.foto{flex-direction:column;gap:6px;padding:12px}
+/* certo e errado tambem tem sinal, para nao depender so da cor */
+.opt.certo,.opt.errado{position:relative}
+.opt.certo::after,.opt.errado::after{position:absolute;top:-10px;right:-8px;width:30px;height:30px;
+  border:2.5px solid var(--tinta);border-radius:50%;color:#fff;font-weight:700;font-size:16px;line-height:25px;text-align:center}
+.opt.certo::after{content:"\2713";background:var(--verde)}
+.opt.errado::after{content:"\2715";background:var(--laranja)}
+.sair{display:block;margin:24px auto 0;background:none;border:0;padding:6px 10px;
+  font-size:calc(16px * var(--e));color:var(--fraco);text-decoration:underline}
+.sair:hover{color:var(--tinta)}
+.rever{border-top:2.5px dashed var(--borda);padding-top:18px}
+.rever .pfrow{justify-content:center}
+.fimb{display:flex;flex-wrap:wrap;gap:0 12px;justify-content:center}
+.jrec{color:var(--verde);font-weight:700;font-size:calc(15px * var(--e))}
 .qart{width:230px;margin:0 auto 22px;display:block}
 .resp{margin-top:22px;padding:16px 20px;border-radius:14px;font-size:calc(18.5px * var(--e));line-height:1.5;text-align:left}
 .resp.ok{background:#DCEFE4;border:2.5px solid var(--verde)}
@@ -217,7 +241,6 @@ img.mini{width:126px;height:126px;object-fit:cover;border-radius:15px;
   .card-plain,.pane,.quiz{padding:24px 20px}
   .list .li b{min-width:0}
   .list .li{flex-direction:column;gap:2px}
-  .opts.duo{grid-template-columns:1fr}
 }
 
 /* ---------- frase de abertura ---------- */
@@ -241,7 +264,6 @@ img.mini{width:126px;height:126px;object-fit:cover;border-radius:15px;
 .lb:hover{border-color:var(--tinta);background:#fff}
 .lb:disabled{opacity:.35;cursor:default}
 @media (max-width:860px){
-  .quote{padding:28px 22px}
   .letra{margin-left:0}
 }
 
@@ -297,7 +319,8 @@ img.mini{width:126px;height:126px;object-fit:cover;border-radius:15px;
 .mcrow:first-child{border-top:0}
 .mcrow:hover .mcti{text-decoration:underline;text-decoration-thickness:2px}
 .mcmidia{flex:0 0 auto;display:flex;align-items:center;gap:7px}
-.mcbloco{width:74px;height:auto;flex:0 0 auto}
+.mcbloco{width:74px;flex:0 0 auto}
+.mcbloco svg{width:100%;height:auto;display:block}
 .mcfoto img,.mcfoto svg{width:74px;height:74px;object-fit:cover;display:block;
   border-radius:14px;border:2.5px solid var(--tinta)}
 .mcx{color:var(--fraco);font-size:calc(17px * var(--e));line-height:1}
@@ -345,6 +368,23 @@ img.mini{width:126px;height:126px;object-fit:cover;border-radius:15px;
     font-size:calc(16px * var(--e));border-top:2px solid var(--borda)}
   .menu .mb:first-child{border-top:0}
   .mb.on{background:var(--verde);color:#fff}
+
+  /* duas pedras por linha; com a letra grande demais, volta para uma */
+  .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(140px * var(--e))),1fr));gap:11px}
+  .pd{padding:10px 9px 12px}
+  .tools{width:100%;flex-wrap:wrap}
+  #busca,#ordem{flex:1 1 100%;width:100%;min-width:0}
+  .chip{padding:6px 13px}
+  /* com a letra no maximo, os titulos e botoes largos continuam cabendo */
+  .famrow{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(125px * var(--e))),1fr))}
+  .fambar{max-width:100%;padding:11px 14px}
+  .fambar h2{font-size:min(calc(33px * var(--e)),10.5vw)}
+
+  .quiz{padding:20px 16px}
+  .opts.duo{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(125px * var(--e))),1fr))}
+  .qopt{width:100%;max-width:128px}
+  .qfoto2{width:190px;margin-bottom:16px}
+  .quiz .qbloco svg{width:120px}
 
   .mcrow{flex-direction:column;gap:12px}
   .mcbloco{width:64px} .mcfoto img,.mcfoto svg{width:64px;height:64px}

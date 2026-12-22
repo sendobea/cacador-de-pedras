@@ -54,7 +54,7 @@ def bloco(lado, topo=None):
             'style="image-rendering:pixelated"/>%s</g>'
             % (mtx, URIS[tex], pos,
                '<rect %s opacity="%g"/>' % (pos, sombra) if sombra else ""))
-    return ('<svg viewBox="0 0 64 66" class="mcbloco" aria-hidden="true">%s</svg>'
+    return ('<svg viewBox="0 0 64 66" aria-hidden="true">%s</svg>'
             % "".join(partes))
 
 
@@ -78,11 +78,11 @@ PARES = [
 
     ("Basalto (basalt)", "Basalto",
      ("basalto_lado", "basalto_topo"),
-     "No jogo o basalto nasce nos deltas do Nether, onde a lava encontra gelo azul e areia das "
-     "almas. No mundo real o caminho \u00e9 mais simples: \u00e9 a lava que chega na superf\u00edcie e esfria "
-     "r\u00e1pido demais para formar cristais grandes. Mas a ideia \u00e9 a mesma, lava virando pedra "
-     "escura, e o jogo at\u00e9 desenhou as colunas em p\u00e9 que o basalto faz de verdade quando racha "
-     "ao esfriar."),
+     "No jogo o basalto nasce quando a lava, em cima de terra das almas, encosta em gelo azul. E "
+     "no Nether existe um lugar inteiro feito dele, os deltas de basalto. No mundo real o caminho é "
+     "mais simples: é a lava que chega na superfície e esfria rápido demais para formar cristais "
+     "grandes. Mas a ideia é a mesma, lava virando pedra escura, e o jogo até desenhou as colunas "
+     "em pé que o basalto faz de verdade quando racha ao esfriar."),
 
     ("Obsidiana (obsidian)", "Obsidiana",
      ("obsidiana",),
@@ -135,8 +135,9 @@ ACERTA = [
      "os cristais. É assim que um geodo de verdade é por dentro."),
     ("Quanto mais fundo, mais antigo", "A ardosiabissal só aparece lá embaixo. Na Terra também "
      "é assim: as camadas de baixo são as mais velhas, porque foram as primeiras a se formar."),
-    ("Lava vira pedra", "Lava que esfria devagar vira pedra comum, lava que leva água vira "
-     "obsidiana. É o começo do ciclo das rochas, só que acelerado."),
+    ("Lava vira pedra", "Quando a água alcança uma fonte de lava nasce obsidiana, e quando "
+     "encosta na lava que está escorrendo nasce pedregulho. Lava que esfria vira pedra: é o começo "
+     "do ciclo das rochas, só que acelerado."),
     ("Minério vem em veio", "No jogo o minério quase sempre aparece em grupinhos dentro da pedra. Na "
      "mineração de verdade é igual: ninguém acha um pedaço solto, acha um veio."),
 ]
@@ -147,8 +148,8 @@ INVENTOU = [
     ("Diorito (diorite) não é mármore", "Muita gente acha que o bloco branco malhado é mármore. O diorito "
      "existe de verdade, mas é uma rocha magmática, prima do granito. Mármore é outra coisa: é "
      "calcário que foi apertado e esquentado lá no fundo."),
-    ("A dureza do jogo não é a de Mohs", "No jogo a obsidiana é o bloco mais duro e exige "
-     "picareta de diamante. Na escala de Mohs ela é 5, mais mole que o quartzo do seu quadro. O "
+    ("A dureza do jogo não é a de Mohs", "No jogo a obsidiana é um dos blocos mais duros e exige "
+     "picareta de diamante. Na escala de Mohs ela é 5,5, mais mole que o quartzo do seu quadro. O "
      "que o jogo chama de dureza é só o tempo de quebrar. A obsidiana de verdade lasca fácil, e "
      "a lasca sai afiada."),
     ("Pedregulho (cobblestone)", "O nome em inglês engana. Na vida real cobblestone não é "
@@ -157,15 +158,17 @@ INVENTOU = [
 ]
 
 def secao(foto_de):
-    """Monta a guia. foto_de(nome) devolve a <img> da pedra, ou o desenho."""
+    """Monta a guia. foto_de(nome) devolve a <img> da pedra, ou o desenho.
+    O desenho do bloco quem coloca e o site.js, a partir da lista MINE, para
+    a textura nao ir duas vezes dentro da pagina."""
     linhas = []
-    for nome_mc, pedra, tex, texto in PARES:
+    for i, (nome_mc, pedra, _, texto) in enumerate(PARES):
         linhas.append(
             '<button class="mcrow" data-pedra="%s">'
-            '<span class="mcmidia">%s<span class="mcx">&rarr;</span><span class="mcfoto">%s</span></span>'
+            '<span class="mcmidia"><span class="mcbloco" data-bloco="%d"></span><span class="mcx">&rarr;</span><span class="mcfoto">%s</span></span>'
             '<span class="mctxt"><b class="mcti">%s <span class="mcar">&rarr;</span> %s</b>'
             '<span class="mcd">%s</span></span></button>'
-            % (pedra, bloco(*tex), foto_de(pedra), nome_mc, pedra, texto))
+            % (pedra, i, foto_de(pedra), nome_mc, pedra, texto))
 
     def lista(itens):
         return "".join('<li><b>%s</b> %s</li>' % (t, d) for t, d in itens)
@@ -214,10 +217,10 @@ QUIZ = [
          d="As camadas de baixo são as primeiras que se formaram, e passaram mais tempo "
            "aguentando o peso de tudo que veio por cima."),
 
-    dict(t="No jogo a obsidiana é o bloco mais duro. Na escala de dureza de verdade, a de Mohs, "
+    dict(t="No jogo a obsidiana é um dos blocos mais duros. Na escala de dureza de verdade, a de Mohs, "
            "ela é quanto?",
-         o=[("5", True), ("7", False), ("10", False), ("2", False)],
-         d="Cinco: mais mole que o quartzo do seu quadro. O que o jogo chama de dureza é só o "
+         o=[("5,5", True), ("7", False), ("10", False), ("2", False)],
+         d="Cinco e meio: mais mole que o quartzo do seu quadro. O que o jogo chama de dureza é só o "
            "tempo de quebrar. A obsidiana de verdade lasca fácil, e a lasca sai afiada."),
 
     dict(t="Muita gente acha que o diorito do jogo é mármore. O que ele é de verdade?",

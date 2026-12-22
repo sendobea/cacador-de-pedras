@@ -4,11 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Caçador de Pedras</title>
+<meta name="description" content="Guia visual das 30 pedras de um kit de minerais e rochas: fotos, dureza, curiosidades, como as rochas nascem, as pedras do Minecraft e três jogos.">
+<meta property="og:title" content="Caçador de Pedras">
+<meta property="og:description" content="30 minerais e rochas, uma por uma: de onde vieram, do que são feitas e o que elas têm de estranho.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:url" content="https://sendobea.github.io/cacador-de-pedras/">
+<meta name="theme-color" content="#1F7A5E">
+<link rel="icon" href="/*@ICONE@*/">
 <meta name="claude:search" content="Guia visual interativo sobre 30 pedras, minerais e rochas de um kit de colecao, em portugues. Da para filtrar e procurar as pedras, abrir a ficha de cada uma com desenho, escala de dureza e curiosidades, ver como nascem as rochas magmaticas, sedimentares e metamorficas, e jogar um quiz de dez perguntas. Parece um livro ilustrado de geologia virado site, feito para um adolescente estudar sem muito texto.">
 <style>/*@FONTES@*/</style>
 <style>/*@CSS@*/</style>
 </head>
 <body>
+
+<noscript><p style="padding:20px">Este site precisa do JavaScript ligado para mostrar as pedras e os jogos.</p></noscript>
 
 <header class="top">
   <div class="brand">
@@ -27,8 +37,8 @@
       <button class="mb" data-sec="jogo">Jogo</button>
     </nav>
   </div>
-  <div class="letra">
-    <span>letra</span>
+  <div class="letra" role="group" aria-label="Tamanho da letra">
+    <span aria-hidden="true">letra</span>
     <button class="lb" id="lmenos" title="Diminuir a letra" aria-label="Diminuir a letra">A&minus;</button>
     <button class="lb" id="lmais" title="Aumentar a letra" aria-label="Aumentar a letra">A+</button>
   </div>
@@ -67,17 +77,17 @@
 
 <section id="s-pedras" class="sec">
   <div class="toolbar">
-    <div class="chips" id="chips"></div>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por família"></div>
     <div class="tools">
-      <input id="busca" type="search" placeholder="procurar uma pedra" autocomplete="off">
-      <select id="ordem">
+      <input id="busca" type="search" placeholder="procurar uma pedra" aria-label="Procurar uma pedra pelo nome" autocomplete="off">
+      <select id="ordem" aria-label="Ordem das pedras">
         <option value="quadro">ordem do quadro</option>
         <option value="dureza">da mais mole para a mais dura</option>
         <option value="az">ordem alfabética</option>
       </select>
     </div>
   </div>
-  <p class="conta" id="conta"></p>
+  <p class="conta" id="conta" role="status"></p>
   <div class="grid" id="grid"></div>
 </section>
 
@@ -89,8 +99,8 @@
 
 </main>
 
-<div class="ov" id="ov" role="dialog" aria-modal="true" hidden>
-  <div class="ov-bg" data-fechar></div>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="detn" hidden>
+  <div class="ov-bg"></div>
   <article class="det" id="det"></article>
 </div>
 

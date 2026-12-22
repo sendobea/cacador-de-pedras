@@ -14,7 +14,10 @@ Em português, feito para um adolescente aprender sem precisar ler muito texto.
 - O que tem dentro de um celular, o que tem dentro de uma casa, e por que a
   Terra leva 400 anos para fazer 1 cm de solo.
 - Uma parte ligando as pedras de verdade aos blocos do Minecraft.
-- Três jogos de dez perguntas, sorteadas de novo a cada partida.
+- Três jogos de dez perguntas, sorteadas de novo a cada partida. No fim, o jogo
+  mostra quais pedras vale rever e guarda o seu melhor resultado no aparelho.
+- Cada pedra tem o seu endereço, então dá para mandar o link de uma só:
+  https://sendobea.github.io/cacador-de-pedras/#ficha/ametista
 
 ## Pensado para ser fácil de enxergar
 
@@ -22,6 +25,7 @@ Em português, feito para um adolescente aprender sem precisar ler muito texto.
   que você escolheu.
 - Cada família de rocha tem uma forma, não só uma cor: círculo, triângulo,
   quadrado e losango. Assim dá para diferenciar sem depender das cores.
+- Dá para usar o site inteiro só com o teclado.
 - O site inteiro é um arquivo só, com as fotos e os tipos de letra guardados
   dentro dele. Funciona sem internet e sem instalar nada.
 
@@ -52,7 +56,7 @@ docs/      o site pronto, que fica no ar
 |---|---|
 | `site.tpl.html` | a estrutura da página: onde cada pedaço fica |
 | `site.css` | as cores, os tamanhos e o visual |
-| `site.js` | os três jogos |
+| `site.js` | o que se mexe: o menu, as fichas das pedras e os três jogos |
 | `fonts_inline.css` | os dois tipos de letra, para funcionar sem internet |
 
 ### `docs/` — o resultado
@@ -70,7 +74,8 @@ python gerador/gerar_site.py
 ```
 
 Isso reescreve o `docs/index.html`, que é o site inteiro num arquivo só.
-Pode rodar de qualquer pasta: ele acha os arquivos sozinho.
+Pode rodar de qualquer pasta: ele acha os arquivos sozinho. Se faltar uma foto
+ou uma pergunta estiver sem resposta certa, ele para e diz o que consertar.
 
 ## Créditos
 

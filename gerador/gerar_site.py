@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """Gera o site a partir do mesmo conteudo do livro."""
-import json, runpy, sys, io, os
+import json, re, runpy, sys, io, os, unicodedata
+from urllib.parse import quote
 
 # Este arquivo mora em gerador/. Tudo que ele le ou escreve e procurado a
 # partir da raiz do projeto, e nao da pasta de onde voce chamou o comando,
@@ -45,6 +46,42 @@ for nome, grupo, (dlab, lo, hi), kind, c1, c2, cur in PEDRAS:
     })
 
 
+def confere():
+    """Para aqui se o conteudo tiver um furo que so apareceria no meio do jogo."""
+    erros = []
+    nomes = [d["nome"] for d in DADOS]
+    for d in DADOS:
+        if not d["foto"]:
+            erros.append("%s esta sem foto no fotos.json" % d["nome"])
+        if len(d["cur"]) != 4:
+            erros.append("%s tem %d curiosidades, e nao 4" % (d["nome"], len(d["cur"])))
+    if len(set(nomes)) != len(nomes):
+        erros.append("tem pedra com nome repetido")
+    for nome_mc, pedra, _, _ in minecraft.PARES:
+        if pedra not in nomes:
+            erros.append("o bloco %s aponta para uma pedra que nao existe: %s" % (nome_mc, pedra))
+    for x in minecraft.QUIZ:
+        if sum(ok for _, ok in x["o"]) != 1:
+            erros.append("esta pergunta precisa de exatamente uma resposta certa: " + x["t"])
+    if erros:
+        raise SystemExit("o site nao foi gerado:\n- " + "\n- ".join(erros))
+
+
+confere()
+
+
+def img(nome, classe=""):
+    """A foto de uma pedra no meio do texto. As fotos vao uma vez so para a
+    pagina, na lista DADOS; aqui fica so o nome, e o site.js poe a foto."""
+    return '<img %sdata-foto="%s" alt="Foto de %s">' % (
+        'class="%s" ' % classe if classe else "", nome, nome)
+
+
+def sem_acento(t):
+    return "".join(c for c in unicodedata.normalize("NFD", t)
+                   if not unicodedata.combining(c)).lower()
+
+
 TEXTO_FONTE = (
     '<details class="cred"><summary>De onde vêm as informações</summary>'
     '<p class="credp">O texto deste site foi escrito especialmente para ele, a partir de duas '
@@ -69,7 +106,7 @@ TEXTO_FONTE = (
 
 def creditos():
     linhas = []
-    for nome, f in sorted(FOTOS.items()):
+    for nome, f in sorted(FOTOS.items(), key=lambda x: sem_acento(x[0])):
         if nome.startswith("@"):
             rot = "Foto de abertura (" + f.get("pedra", "") + ")"
         else:
@@ -119,7 +156,7 @@ def intro_com_fotos():
         if i < 0:
             break
         f = h.index("</svg>", i) + 6
-        h = h[:i] + '<img class="mini" src="%s" alt="Foto de %s">' % (d["foto"], nome) + h[f:]
+        h = h[:i] + img(nome, "mini") + h[f:]
     return h
 
 
@@ -127,7 +164,7 @@ def foto_de(nome):
     """A foto real daquela pedra, para a guia do Minecraft."""
     d = next((d for d in DADOS if d["nome"] == nome), None)
     if d and d["foto"]:
-        return '<img src="%s" alt="Foto de %s">' % (d["foto"], nome)
+        return img(nome)
     return d["svg"] if d else ""
 
 
@@ -138,8 +175,8 @@ def exemplos(chave):
     if not itens:
         return ""
     botoes = "".join(
-        '<button class="pf"><img src="%s" alt="Foto de %s"><span>%s</span></button>'
-        % (d["foto"], d["nome"], d["nome"]) for d in itens)
+        '<button class="pf">%s<span>%s</span></button>'
+        % (img(d["nome"]), d["nome"]) for d in itens)
     return ('<div class="pfbox"><p class="pfti">As suas pedras desta família '
             '&mdash; clique para ver cada uma</p><div class="pfrow">%s</div></div>' % botoes)
 
@@ -176,10 +213,17 @@ CSS = io.open(caminho("site", "site.css"), encoding="utf-8").read()
 JS = io.open(caminho("site", "site.js"), encoding="utf-8").read()
 TPL = io.open(caminho("site", "site.tpl.html"), encoding="utf-8").read()
 
+MINE, MCQ = minecraft.dados_js()
+
+# o desenhinho que aparece na aba do navegador: a mesma pedra do topo
+ICONE = "data:image/svg+xml," + quote(
+    G["LOGO_TOPO"].replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1))
+
 OUT = (TPL.replace("/*@FONTES@*/", FONTES)
           .replace("/*@CSS@*/", CSS)
-          .replace("/*@MINE@*/", json.dumps(minecraft.dados_js()[0], ensure_ascii=False))
-          .replace("/*@MCQ@*/", json.dumps(minecraft.dados_js()[1], ensure_ascii=False))
+          .replace("/*@MINE@*/", json.dumps(MINE, ensure_ascii=False))
+          .replace("/*@MCQ@*/", json.dumps(MCQ, ensure_ascii=False))
+          .replace("/*@ICONE@*/", ICONE)
           .replace("<!--@MINECRAFT@-->", minecraft.secao(foto_de))
           .replace("<!--@LOGO@-->", G["LOGO_TOPO"])
           .replace("<!--@HEROART@-->",
@@ -199,8 +243,10 @@ OUT = (TPL.replace("/*@FONTES@*/", FONTES)
           # depois do JS entrar, porque o marcador das formas vive dentro dele
           .replace("/*@FORMAS@*/", json.dumps(FORMAS_JS, ensure_ascii=False)))
 
-if "@FORMAS@" in OUT or "@DADOS@" in OUT or "@JS@" in OUT:
-    raise SystemExit("sobrou marcador por preencher: o site sairia quebrado.")
+sobrou = re.findall(r"(?:/\*|<!--)@[A-Z]+@", OUT)
+if sobrou:
+    raise SystemExit("sobrou marcador por preencher (%s): o site sairia quebrado."
+                     % ", ".join(sorted(set(sobrou))))
 
 io.open(caminho("docs", "index.html"), "w", encoding="utf-8").write(OUT)
 print("site gerado:", len(OUT), "bytes,", len(DADOS), "pedras")
