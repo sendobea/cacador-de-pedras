@@ -60,6 +60,10 @@ TEXTO_FONTE = (
     'catálogo de minerais do mundo, e o site do '
     '<a href="https://www.sgb.gov.br" target="_blank" rel="noopener">Serviço Geológico do '
     'Brasil</a>.</p>'
+    '<p class="credp">As texturas dos blocos do Minecraft são da Mojang e vieram da '
+    '<a href="https://minecraft.wiki/w/Block" target="_blank" rel="noopener">Minecraft Wiki</a>. '
+    'Este site não é um produto oficial do Minecraft, e não foi aprovado pela Mojang nem pela '
+    'Microsoft.</p>'
     '<p class="credp">O site foi montado com o apoio do Claude, da Anthropic.</p></details>')
 
 

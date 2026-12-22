@@ -42,6 +42,7 @@ docs/      o site pronto, que fica no ar
 | `pedras.py` | as informações das 30 pedras: família, dureza e curiosidades |
 | `conteudo.py` | o que o site diz: os textos, os desenhos e as cores. Sozinho ele não faz nada |
 | `minecraft.py` | os textos e as perguntas da parte do Minecraft |
+| `texturas/` | as texturas dos blocos do Minecraft, em PNG de 16×16 |
 | `fotos.json` | as 30 fotos, com o autor e a licença de cada uma |
 | `gerar_site.py` | o único que escreve: junta tudo e salva no `docs/index.html` |
 
@@ -75,6 +76,10 @@ Pode rodar de qualquer pasta: ele acha os arquivos sozinho.
 
 As fotos das pedras vêm do Wikimedia Commons. O autor e a licença de cada uma
 aparecem no rodapé do site.
+
+As texturas dos blocos são da Mojang e vieram da
+[Minecraft Wiki](https://minecraft.wiki/w/Block). Este site não é um produto
+oficial do Minecraft.
 
 O texto foi escrito a partir do livreto que veio com o kit e de conteúdo comum
 de mineralogia e geologia; nada foi copiado palavra por palavra.

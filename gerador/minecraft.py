@@ -1,81 +1,68 @@
 # -*- coding: utf-8 -*-
 """A guia do Minecraft: cada bloco do jogo ao lado da pedra de verdade."""
-import random
+import base64, io, os
 
 # ---------------------------------------------------------------- bloco pixel
-# Cubo isometrico desenhado como tres faces, cada uma com 4x4 pixels.
-# As matrizes abaixo mandam o quadrado unitario para cada face do cubo.
+# Cubo isometrico com as texturas do jogo (16x16) nas tres faces visiveis.
+# A proporcao e a do inventario do jogo: visto de cima a 30 graus, o lado fica
+# com 32 de altura para 26 de meia largura. Menos que isso, o cubo achata.
+# As matrizes abaixo mandam o quadrado unitario para cada face do cubo, e o
+# numero e o quanto a face escurece, para o cubo ter volume. O ultimo campo e
+# a posicao da textura: ela passa um tiquinho por baixo da face vizinha, para
+# nao aparecer um risco claro na emenda.
 FACES = {
-    "topo":    ("matrix(26,-14,26,14,6,20)",  1.00),
-    "esq":     ("matrix(26,14,0,26,6,20)",    0.86),
-    "dir":     ("matrix(26,-14,0,26,32,34)",  0.68),
-}
-CONTORNO = {
-    "topo": "M6,20 L32,6 L58,20 L32,34 Z",
-    "esq":  "M6,20 L32,34 L32,60 L6,46 Z",
-    "dir":  "M32,34 L58,20 L58,46 L32,60 Z",
+    "topo":    ("matrix(26,-13,26,13,6,17)",  0,   'x="-.02" width="1.02" height="1.02"'),
+    "esq":     ("matrix(26,13,0,32,6,17)",    .14, 'width="1.02" height="1"'),
+    "dir":     ("matrix(26,-13,0,32,32,30)",  .32, 'width="1" height="1"'),
 }
 
-def _tom(cor, k):
-    """Escurece a cor multiplicando cada canal por k."""
-    r, g, b = (int(cor[i:i + 2], 16) for i in (1, 3, 5))
-    return "#%02X%02X%02X" % (min(255, int(r * k)), min(255, int(g * k)), min(255, int(b * k)))
-
-def _celulas(rnd, cores, raras, p, n, padrao):
-    """Devolve a cor de cada celula da face, no padrao pedido."""
-    g = [[None] * n for _ in range(n)]
-    if padrao == "listras":
-        # colunas verticais, como o basalto e a ardosiabissal
-        for i in range(n):
-            base = rnd.choice(cores)
-            for j in range(n):
-                g[i][j] = base if rnd.random() < .72 else rnd.choice(cores)
-    elif padrao == "manchas":
-        # fundo quase liso com bolhas de outra cor, como o minerio
-        for i in range(n):
-            for j in range(n):
-                g[i][j] = cores[0] if rnd.random() < .6 else rnd.choice(cores)
-        for _ in range(3):
-            ci, cj = rnd.randrange(n - 1), rnd.randrange(n - 1)
-            for di in (0, 1):
-                for dj in (0, 1):
-                    if rnd.random() < .8:
-                        g[ci + di][cj + dj] = rnd.choice(raras or cores)
-    elif padrao == "liso":
-        # variacao bem fraca, como a calcita e o quartzo
-        for i in range(n):
-            for j in range(n):
-                g[i][j] = cores[0] if rnd.random() < .45 else rnd.choice(cores)
-    else:
-        for i in range(n):
-            for j in range(n):
-                paleta = raras if (raras and rnd.random() < p) else cores
-                g[i][j] = rnd.choice(paleta)
-    return g
+# Os PNG de gerador/texturas/ sao da Mojang e vieram da Minecraft Wiki:
+# https://minecraft.wiki/w/Block
+# (arquivo daqui, nome do arquivo na wiki)
+TEXTURAS = {
+    "ametista":           "Block of Amethyst (texture) JE3 BE1.png",
+    "calcita":            "Calcite (texture) JE2 BE1.png",
+    "basalto_lado":       "Basalt (side texture) JE1 BE1.png",
+    "basalto_topo":       "Basalt (top texture) JE1 BE1.png",
+    "obsidiana":          "Obsidian (texture) JE3 BE2.png",
+    "granito":            "Granite (texture) JE2 BE2.png",
+    "quartzo_nether":     "Nether Quartz Ore (texture) JE3 BE2.png",
+    "ardosiabissal_lado": "Deepslate (texture) JE3.png",
+    "ardosiabissal_topo": "Deepslate (top texture) JE2.png",
+    "lapis":              "Block of Lapis Lazuli (texture) JE3 BE3.png",
+    "ferro":              "Iron Ore (texture) JE6 BE4.png",
+}
+PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "texturas")
 
 
-def bloco(cores, raras=(), p=0.0, seed=1, n=8, padrao="ruido"):
-    """Um bloco do jogo em 64x64, com a textura em pixels."""
-    rnd = random.Random(seed)
+def _uri(nome):
+    """A textura guardada dentro da pagina, para o site funcionar sem internet."""
+    with io.open(os.path.join(PASTA, nome + ".png"), "rb") as f:
+        return "data:image/png;base64," + base64.b64encode(f.read()).decode("ascii")
+
+
+URIS = {nome: _uri(nome) for nome in TEXTURAS}
+
+
+def bloco(lado, topo=None):
+    """Um bloco do jogo em 64x64. Sem topo, a mesma textura vai nas tres faces."""
     partes = []
-    for face, (mtx, k) in FACES.items():
-        g = _celulas(rnd, cores, raras, p, n, padrao)
-        celulas = [
-            '<rect x="%g" y="%g" width="%g" height="%g" fill="%s"/>'
-            % (i / n, j / n, 1.0 / n + .004, 1.0 / n + .004, _tom(g[i][j], k))
-            for i in range(n) for j in range(n)]
-        partes.append('<g transform="%s">%s</g>' % (mtx, "".join(celulas)))
-    contorno = "".join('<path d="%s" fill="none" stroke="#241F1A" stroke-width="2.4" '
-                       'stroke-linejoin="round"/>' % d for d in CONTORNO.values())
-    return ('<svg viewBox="0 0 64 66" class="mcbloco" aria-hidden="true">%s%s</svg>'
-            % ("".join(partes), contorno))
+    for face, (mtx, sombra, pos) in FACES.items():
+        tex = topo if (face == "topo" and topo) else lado
+        partes.append(
+            '<g transform="%s"><image href="%s" %s preserveAspectRatio="none" '
+            'style="image-rendering:pixelated"/>%s</g>'
+            % (mtx, URIS[tex], pos,
+               '<rect %s opacity="%g"/>' % (pos, sombra) if sombra else ""))
+    return ('<svg viewBox="0 0 64 66" class="mcbloco" aria-hidden="true">%s</svg>'
+            % "".join(partes))
 
 
 # ---------------------------------------------------------------- os pares
-# (bloco no jogo, pedra do quadro, paleta, raras, p, seed, padrao, texto)
+# (bloco no jogo, pedra do quadro, (textura do lado, textura do topo), texto)
 PARES = [
     ("Geodo de ametista (amethyst geode)", "Ametista",
-     ["#7A5BB5", "#64479E", "#8D6ACC", "#A678F1"], ("#C890F0",), .12, 3, "ruido",
+     ("ametista",),
      "No jogo, o geodo \u00e9 uma bola de pedra escondida no subsolo. Por fora ele tem uma casca de "
      "basalto liso, embaixo dela vem uma camada de calcita branca, e s\u00f3 no centro est\u00e3o os "
      "cristais roxos. Na vida real \u00e9 quase igual: a ametista cresce dentro de uma bolha vazia "
@@ -83,14 +70,14 @@ PARES = [
      "dentro. O jogo acertou at\u00e9 a ordem das camadas."),
 
     ("Calcita (calcite)", "Calcita mel",
-     ["#D9DBD7", "#EDECE6", "#C9C9C4", "#F0F5F4"], ("#B3B3B3",), .1, 7, "liso",
+     ("calcita",),
      "A calcita do jogo \u00e9 aquele bloco branco que aparece em volta dos cristais, dentro do "
      "geodo. \u00c9 o mesmo mineral que voc\u00ea tem em dois peda\u00e7os no quadro, o mel e o laranja. A "
      "diferen\u00e7a \u00e9 s\u00f3 a cor: a calcita pura \u00e9 branca mesmo, e as outras cores v\u00eam de um "
      "pouquinho de ferro ou de outro metal que entrou junto enquanto ela se formava."),
 
     ("Basalto (basalt)", "Basalto",
-     ["#4F4B4F", "#5C5C5C", "#3A3B48", "#32333D"], ("#1B2632",), .08, 11, "listras",
+     ("basalto_lado", "basalto_topo"),
      "No jogo o basalto nasce nos deltas do Nether, onde a lava encontra gelo azul e areia das "
      "almas. No mundo real o caminho \u00e9 mais simples: \u00e9 a lava que chega na superf\u00edcie e esfria "
      "r\u00e1pido demais para formar cristais grandes. Mas a ideia \u00e9 a mesma, lava virando pedra "
@@ -98,7 +85,7 @@ PARES = [
      "ao esfriar."),
 
     ("Obsidiana (obsidian)", "Obsidiana",
-     ["#100C1C", "#06030B", "#1A1430", "#271E3D"], ("#3B2754",), .14, 5, "ruido",
+     ("obsidiana",),
      "Para fazer obsidiana no jogo voc\u00ea joga \u00e1gua numa fonte de lava. Esse \u00e9 um dos acertos "
      "mais bonitos do Minecraft. A obsidiana de verdade \u00e9 lava que esfriou t\u00e3o depressa que "
      "n\u00e3o deu tempo de formar cristal nenhum, e por isso ela \u00e9 um vidro, n\u00e3o uma pedra comum. "
@@ -106,7 +93,7 @@ PARES = [
      "vulc\u00e3o cai no mar."),
 
     ("Granito (granite)", "Granito",
-     ["#9F6B58", "#7F5646", "#A97764", "#926251"], ("#B49B91", "#5F4034"), .14, 2, "ruido",
+     ("granito",),
      "O granito do jogo \u00e9 rosado e aparece em bols\u00f5es dentro da pedra comum. O de verdade "
      "tamb\u00e9m \u00e9 rosado ou acinzentado, e tamb\u00e9m aparece em bols\u00f5es, s\u00f3 que de quil\u00f4metros: "
      "s\u00e3o massas de magma que ficaram presas l\u00e1 no fundo e esfriaram bem devagar, sem nunca "
@@ -114,14 +101,14 @@ PARES = [
      "para voc\u00ea enxergar um por um."),
 
     ("Min\u00e9rio de quartzo do Nether (nether quartz ore)", "Quartzo incolor",
-     ["#652828", "#723232", "#501B1B", "#572121"], ("#E8E2D4", "#B6A48E"), 0, 9, "manchas",
+     ("quartzo_nether",),
      "O quartzo que voc\u00ea garimpa no Nether \u00e9 um dos minerais mais comuns da crosta da Terra. "
      "No jogo ele vem em pedacinhos brancos presos na netherrack, que \u00e9 aquela pedra vermelha "
      "do Nether; na vida real ele est\u00e1 no granito, no quartzito, em cada gr\u00e3o de areia da "
      "praia e no seu quadro, ali em forma de cristal transparente."),
 
     ("Ardosiabissal (deepslate)", "Ard\u00f3sia",
-     ["#515151", "#3D3D43", "#646464", "#2F2F37"], ("#797979",), .1, 13, "listras",
+     ("ardosiabissal_lado", "ardosiabissal_topo"),
      "A ardosiabissal s\u00f3 come\u00e7a a aparecer abaixo do n\u00edvel zero, e quanto mais fundo voc\u00ea cava "
      "mais ela domina. Isso tem fundo de verdade: quanto mais fundo, mais antiga e mais "
      "apertada costuma ser a rocha, porque passou mais tempo embaixo do peso de tudo que veio "
@@ -129,14 +116,14 @@ PARES = [
      "para deixar claro que ele \u00e9 um tipo de ard\u00f3sia, a mesma pedra do seu quadro."),
 
     ("Bloco de l\u00e1pis-laz\u00fali (block of lapis lazuli)", "Sodalita",
-     ["#1E4285", "#204A8A", "#1C3890", "#1B3588"], ("#2659AB", "#20509C"), .16, 4, "ruido",
+     ("lapis",),
      "O l\u00e1pis-laz\u00fali do jogo \u00e9 azul com manchas mais escuras. A pedra de verdade \u00e9 uma "
      "mistura de v\u00e1rios minerais, e o que d\u00e1 o azul nela, a lazurita, \u00e9 prima direta da "
      "sodalita do seu quadro: as duas s\u00e3o da mesma fam\u00edlia e t\u00eam quase a mesma receita "
      "qu\u00edmica. \u00c9 por isso que s\u00e3o t\u00e3o parecidas de olhar."),
 
     ("Min\u00e9rio de ferro (iron ore)", "Hematita",
-     ["#7F7F7F", "#8F8F8F", "#747474", "#686868"], ("#AF8E77", "#887455", "#D8AF93"), 0, 8, "manchas",
+     ("ferro",),
      "Aquele bloco de pedra com pingos cor de ferrugem que voc\u00ea quebra para fazer picareta: na "
      "vida real boa parte do ferro do mundo sai da hematita, que \u00e9 a pedra cinza e pesada do "
      "seu quadro. Ela parece s\u00f3 cinza por fora, mas se voc\u00ea riscar ela num prato \u00e1spero o p\u00f3 "
@@ -172,13 +159,13 @@ INVENTOU = [
 def secao(foto_de):
     """Monta a guia. foto_de(nome) devolve a <img> da pedra, ou o desenho."""
     linhas = []
-    for nome_mc, pedra, cores, raras, p, seed, pad, texto in PARES:
+    for nome_mc, pedra, tex, texto in PARES:
         linhas.append(
             '<button class="mcrow" data-pedra="%s">'
             '<span class="mcmidia">%s<span class="mcx">&rarr;</span><span class="mcfoto">%s</span></span>'
             '<span class="mctxt"><b class="mcti">%s <span class="mcar">&rarr;</span> %s</b>'
             '<span class="mcd">%s</span></span></button>'
-            % (pedra, bloco(cores, raras, p, seed, padrao=pad), foto_de(pedra), nome_mc, pedra, texto))
+            % (pedra, bloco(*tex), foto_de(pedra), nome_mc, pedra, texto))
 
     def lista(itens):
         return "".join('<li><b>%s</b> %s</li>' % (t, d) for t, d in itens)
@@ -260,7 +247,7 @@ QUIZ = [
 def dados_js():
     """Os pares e as perguntas, prontos para o site."""
     return (
-        [{"mc": nome, "pedra": pedra, "bloco": bloco(c, r, p, s, padrao=pad), "txt": txt}
-         for nome, pedra, c, r, p, s, pad, txt in PARES],
+        [{"mc": nome, "pedra": pedra, "bloco": bloco(*tex), "txt": txt}
+         for nome, pedra, tex, txt in PARES],
         [{"t": x["t"], "d": x["d"],
           "o": [{"rot": rot, "ok": ok} for rot, ok in x["o"]]} for x in QUIZ])
