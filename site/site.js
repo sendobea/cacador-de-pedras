@@ -15,7 +15,30 @@ const CURTO = { 'Mineral': 'mineral', 'Rocha magmática': 'magmática', 'Rocha s
 function irPara(sec) {
   $$('.sec').forEach(s => s.classList.toggle('on', s.id === 's-' + sec));
   $$('.mb').forEach(b => b.classList.toggle('on', b.dataset.sec === sec));
+  /* no celular o menu e suspenso: fecha ele e escreve no botao onde voce esta */
+  const bt = $$('.mb').find(b => b.dataset.sec === sec);
+  fechaMenu();
+  if (bt) $('#mnavt').textContent = bt.textContent.trim();
   window.scrollTo({ top: 0, behavior: 'instant' });
+}
+/* o menu suspenso do celular. No computador o botao nem aparece. */
+function fechaMenu() {
+  const b = $('#mnavb');
+  if (!b) return;
+  b.setAttribute('aria-expanded', 'false');
+  $('#menu').classList.remove('aberto');
+}
+if ($('#mnavb')) {
+  $('#mnavb').onclick = e => {
+    e.stopPropagation();
+    const b = $('#mnavb'), abre = b.getAttribute('aria-expanded') !== 'true';
+    b.setAttribute('aria-expanded', abre ? 'true' : 'false');
+    $('#menu').classList.toggle('aberto', abre);
+  };
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.mnav')) fechaMenu();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fechaMenu(); });
 }
 $$('.mb').forEach(b => b.onclick = () => irPara(b.dataset.sec));
 $$('[data-go]').forEach(b => b.onclick = () => irPara(b.dataset.go));
@@ -37,7 +60,7 @@ try {
   if (s !== null) passo = Math.min(PASSOS.length - 1, Math.max(0, +s || 0));
 } catch (e) { }
 function aplicaLetra() {
-  document.documentElement.style.setProperty('--e', PASSOS[passo]);
+  document.documentElement.style.setProperty('--u', PASSOS[passo]);
   $('#lmenos').disabled = passo === 0;
   $('#lmais').disabled = passo === PASSOS.length - 1;
   try { localStorage.setItem('letra', passo); } catch (e) { }
@@ -261,10 +284,16 @@ function jogoMais() {
   });
 }
 
-/* Quando o bloco tem o mesmo nome da pedra (Granito, Basalto, Obsidiana...),
-   dizer o nome entrega a resposta. Nesses casos mostramos so o bloco. */
-const entregaONome = (mc, pedra) =>
-  sem(mc).includes(sem(pedra)) || sem(pedra).includes(sem(mc));
+/* Quando o nome do bloco entrega a pedra, mostramos so o desenho.
+   A comparacao e palavra por palavra, e nao pelo nome inteiro: "Calcita
+   (calcite)" nao contem "Calcita mel", mas contem "calcita", e isso ja
+   entrega. Palavras de ate 3 letras ("mel", "do", "de") nao contam. */
+const entregaONome = (mc, pedra) => {
+  const noBloco = sem(mc);
+  return sem(pedra).split(/[^a-z0-9]+/)
+    .filter(p => p.length >= 4)
+    .some(p => noBloco.includes(p));
+};
 
 /* --- jogo 3: no Minecraft --- */
 function jogoMine() {

@@ -25,7 +25,7 @@ def _celulas(rnd, cores, raras, p, n, padrao):
     """Devolve a cor de cada celula da face, no padrao pedido."""
     g = [[None] * n for _ in range(n)]
     if padrao == "listras":
-        # colunas verticais, como o basalto e a pedra profunda
+        # colunas verticais, como o basalto e a ardosiabissal
         for i in range(n):
             base = rnd.choice(cores)
             for j in range(n):
@@ -74,79 +74,79 @@ def bloco(cores, raras=(), p=0.0, seed=1, n=8, padrao="ruido"):
 # ---------------------------------------------------------------- os pares
 # (bloco no jogo, pedra do quadro, paleta, raras, p, seed, padrao, texto)
 PARES = [
-    ("Geodo de ametista", "Ametista",
-     ["#9268CE", "#A77EE0", "#7E4FB8", "#B98FEA"], (), 0, 3, "ruido",
-     "No jogo, o geodo é uma bola de pedra escondida no subsolo. Por fora ele tem uma casca de "
-     "basalto liso, embaixo dela vem uma camada de calcita branca, e só no centro estão os "
-     "cristais roxos. Na vida real é quase igual: a ametista cresce dentro de uma bolha vazia "
-     "que ficou presa na lava quando ela endureceu, e os cristais vão crescendo da parede para "
-     "dentro. O jogo acertou até a ordem das camadas."),
+    ("Geodo de ametista (amethyst geode)", "Ametista",
+     ["#7A5BB5", "#64479E", "#8D6ACC", "#A678F1"], ("#C890F0",), .12, 3, "ruido",
+     "No jogo, o geodo \u00e9 uma bola de pedra escondida no subsolo. Por fora ele tem uma casca de "
+     "basalto liso, embaixo dela vem uma camada de calcita branca, e s\u00f3 no centro est\u00e3o os "
+     "cristais roxos. Na vida real \u00e9 quase igual: a ametista cresce dentro de uma bolha vazia "
+     "que ficou presa na lava quando ela endureceu, e os cristais v\u00e3o crescendo da parede para "
+     "dentro. O jogo acertou at\u00e9 a ordem das camadas."),
 
-    ("Calcita", "Calcita mel",
-     ["#E7E4DB", "#D6D2C7", "#F4F2EC", "#DEDAD0"], ("#C6C1B4",), .1, 7, "liso",
-     "A calcita do jogo é aquele bloco branco que aparece em volta dos cristais, dentro do "
-     "geodo. É o mesmo mineral que você tem em dois pedaços no quadro, o mel e o laranja. A "
-     "diferença é só a cor: a calcita pura é branca mesmo, e as outras cores vêm de um "
+    ("Calcita (calcite)", "Calcita mel",
+     ["#D9DBD7", "#EDECE6", "#C9C9C4", "#F0F5F4"], ("#B3B3B3",), .1, 7, "liso",
+     "A calcita do jogo \u00e9 aquele bloco branco que aparece em volta dos cristais, dentro do "
+     "geodo. \u00c9 o mesmo mineral que voc\u00ea tem em dois peda\u00e7os no quadro, o mel e o laranja. A "
+     "diferen\u00e7a \u00e9 s\u00f3 a cor: a calcita pura \u00e9 branca mesmo, e as outras cores v\u00eam de um "
      "pouquinho de ferro ou de outro metal que entrou junto enquanto ela se formava."),
 
-    ("Basalto", "Basalto",
-     ["#4E4E57", "#43434B", "#595962", "#3A3A42"], (), 0, 11, "listras",
+    ("Basalto (basalt)", "Basalto",
+     ["#4F4B4F", "#5C5C5C", "#3A3B48", "#32333D"], ("#1B2632",), .08, 11, "listras",
      "No jogo o basalto nasce nos deltas do Nether, onde a lava encontra gelo azul e areia das "
-     "almas. No mundo real o caminho é mais simples: é a lava que chega na superfície e esfria "
-     "rápido demais para formar cristais grandes. Mas a ideia é a mesma, lava virando pedra "
-     "escura, e o jogo até desenhou as colunas em pé que o basalto faz de verdade quando racha "
+     "almas. No mundo real o caminho \u00e9 mais simples: \u00e9 a lava que chega na superf\u00edcie e esfria "
+     "r\u00e1pido demais para formar cristais grandes. Mas a ideia \u00e9 a mesma, lava virando pedra "
+     "escura, e o jogo at\u00e9 desenhou as colunas em p\u00e9 que o basalto faz de verdade quando racha "
      "ao esfriar."),
 
-    ("Obsidiana", "Obsidiana",
-     ["#140F1E", "#1B1429", "#241B38"], ("#3C2C5C",), .12, 5, "ruido",
-     "Para fazer obsidiana no jogo você joga água numa fonte de lava. Esse é um dos acertos "
-     "mais bonitos do Minecraft. A obsidiana de verdade é lava que esfriou tão depressa que não "
-     "deu tempo de formar cristal nenhum, e por isso ela é um vidro, não uma pedra comum. A "
-     "água acelerando o resfriamento é exatamente o que acontece quando a lava de um vulcão cai "
-     "no mar."),
+    ("Obsidiana (obsidian)", "Obsidiana",
+     ["#100C1C", "#06030B", "#1A1430", "#271E3D"], ("#3B2754",), .14, 5, "ruido",
+     "Para fazer obsidiana no jogo voc\u00ea joga \u00e1gua numa fonte de lava. Esse \u00e9 um dos acertos "
+     "mais bonitos do Minecraft. A obsidiana de verdade \u00e9 lava que esfriou t\u00e3o depressa que "
+     "n\u00e3o deu tempo de formar cristal nenhum, e por isso ela \u00e9 um vidro, n\u00e3o uma pedra comum. "
+     "A \u00e1gua acelerando o resfriamento \u00e9 exatamente o que acontece quando a lava de um "
+     "vulc\u00e3o cai no mar."),
 
-    ("Granito", "Granito",
-     ["#A6765F", "#B5846D", "#95664F"], ("#D3A994", "#6E4A3A"), .3, 2, "ruido",
-     "O granito do jogo é rosado e aparece em bolsões dentro da pedra comum. O de verdade "
-     "também é rosado ou acinzentado, e também aparece em bolsões, só que de quilômetros: são "
-     "massas de magma que ficaram presas lá no fundo e esfriaram bem devagar, sem nunca chegar "
-     "na superfície. É essa pressa que faltou que deixa os grãos grandes o bastante para você "
-     "enxergar um por um."),
+    ("Granito (granite)", "Granito",
+     ["#9F6B58", "#7F5646", "#A97764", "#926251"], ("#B49B91", "#5F4034"), .14, 2, "ruido",
+     "O granito do jogo \u00e9 rosado e aparece em bols\u00f5es dentro da pedra comum. O de verdade "
+     "tamb\u00e9m \u00e9 rosado ou acinzentado, e tamb\u00e9m aparece em bols\u00f5es, s\u00f3 que de quil\u00f4metros: "
+     "s\u00e3o massas de magma que ficaram presas l\u00e1 no fundo e esfriaram bem devagar, sem nunca "
+     "chegar na superf\u00edcie. \u00c9 essa pressa que faltou que deixa os gr\u00e3os grandes o bastante "
+     "para voc\u00ea enxergar um por um."),
 
-    ("Quartzo", "Quartzo incolor",
-     ["#ECE7DC", "#DDD6C8", "#F6F3EC", "#E4DED2"], ("#CEC6B6",), .1, 13, "liso",
-     "O quartzo que você garimpa no Nether é um dos minerais mais comuns da crosta da Terra. No "
-     "jogo ele vem em pedacinhos brancos presos na netherrack; na vida real ele está no "
-     "granito, no quartzito, em cada grão de areia da praia e no seu quadro, ali em forma de "
-     "cristal transparente."),
+    ("Min\u00e9rio de quartzo do Nether (nether quartz ore)", "Quartzo incolor",
+     ["#652828", "#723232", "#501B1B", "#572121"], ("#E8E2D4", "#B6A48E"), 0, 9, "manchas",
+     "O quartzo que voc\u00ea garimpa no Nether \u00e9 um dos minerais mais comuns da crosta da Terra. "
+     "No jogo ele vem em pedacinhos brancos presos na netherrack, que \u00e9 aquela pedra vermelha "
+     "do Nether; na vida real ele est\u00e1 no granito, no quartzito, em cada gr\u00e3o de areia da "
+     "praia e no seu quadro, ali em forma de cristal transparente."),
 
-    ("Pedra profunda", "Ardósia",
-     ["#4C4B50", "#423F45", "#56545A", "#38363C"], (), 0, 17, "listras",
-     "A pedra profunda só começa a aparecer abaixo do nível zero, e quanto mais fundo você cava "
+    ("Ardosiabissal (deepslate)", "Ard\u00f3sia",
+     ["#515151", "#3D3D43", "#646464", "#2F2F37"], ("#797979",), .1, 13, "listras",
+     "A ardosiabissal s\u00f3 come\u00e7a a aparecer abaixo do n\u00edvel zero, e quanto mais fundo voc\u00ea cava "
      "mais ela domina. Isso tem fundo de verdade: quanto mais fundo, mais antiga e mais "
      "apertada costuma ser a rocha, porque passou mais tempo embaixo do peso de tudo que veio "
-     "por cima. O nome dela em inglês, deepslate, vem de slate, que é justamente a ardósia do "
-     "seu quadro."),
+     "por cima. E o nome n\u00e3o \u00e9 por acaso: a Mojang trocou o nome antigo do bloco justamente "
+     "para deixar claro que ele \u00e9 um tipo de ard\u00f3sia, a mesma pedra do seu quadro."),
 
-    ("Lápis-lazúli", "Sodalita",
-     ["#2A52AE", "#1E3E92", "#3C66C8"], ("#15306F",), .22, 23, "ruido",
-     "O lápis-lazúli do jogo é azul com manchas mais escuras. A pedra de verdade é uma mistura "
-     "de vários minerais, e o que dá o azul nela, a lazurita, é prima direta da sodalita do seu "
-     "quadro: as duas são da mesma família e têm quase a mesma receita química. É por isso que "
-     "são tão parecidas de olhar."),
+    ("Bloco de l\u00e1pis-laz\u00fali (block of lapis lazuli)", "Sodalita",
+     ["#1E4285", "#204A8A", "#1C3890", "#1B3588"], ("#2659AB", "#20509C"), .16, 4, "ruido",
+     "O l\u00e1pis-laz\u00fali do jogo \u00e9 azul com manchas mais escuras. A pedra de verdade \u00e9 uma "
+     "mistura de v\u00e1rios minerais, e o que d\u00e1 o azul nela, a lazurita, \u00e9 prima direta da "
+     "sodalita do seu quadro: as duas s\u00e3o da mesma fam\u00edlia e t\u00eam quase a mesma receita "
+     "qu\u00edmica. \u00c9 por isso que s\u00e3o t\u00e3o parecidas de olhar."),
 
-    ("Minério de ferro", "Hematita",
-     ["#8A8884", "#7E7C78", "#96938E"], ("#C9A286", "#B8906F", "#D8B79C"), .3, 29, "manchas",
-     "Aquele bloco de pedra com pingos cor de ferrugem que você quebra para fazer picareta: na "
-     "vida real boa parte do ferro do mundo sai da hematita, que é a pedra cinza e pesada do "
-     "seu quadro. Ela parece só cinza por fora, mas se você riscar ela num prato áspero o pó "
-     "que sai é vermelho sangue, e é esse vermelho que entrega o ferro lá dentro."),
+    ("Min\u00e9rio de ferro (iron ore)", "Hematita",
+     ["#7F7F7F", "#8F8F8F", "#747474", "#686868"], ("#AF8E77", "#887455", "#D8AF93"), 0, 8, "manchas",
+     "Aquele bloco de pedra com pingos cor de ferrugem que voc\u00ea quebra para fazer picareta: na "
+     "vida real boa parte do ferro do mundo sai da hematita, que \u00e9 a pedra cinza e pesada do "
+     "seu quadro. Ela parece s\u00f3 cinza por fora, mas se voc\u00ea riscar ela num prato \u00e1spero o p\u00f3 "
+     "que sai \u00e9 vermelho sangue, e \u00e9 esse vermelho que entrega o ferro l\u00e1 dentro."),
 ]
 
 ACERTA = [
     ("O geodo por dentro", "As camadas estão na ordem certa: casca de rocha, calcita e só então "
      "os cristais. É assim que um geodo de verdade é por dentro."),
-    ("Quanto mais fundo, mais antigo", "A pedra profunda só aparece lá embaixo. Na Terra também "
+    ("Quanto mais fundo, mais antigo", "A ardosiabissal só aparece lá embaixo. Na Terra também "
      "é assim: as camadas de baixo são as mais velhas, porque foram as primeiras a se formar."),
     ("Lava vira pedra", "Lava que esfria devagar vira pedra comum, lava que leva água vira "
      "obsidiana. É o começo do ciclo das rochas, só que acelerado."),
@@ -157,15 +157,16 @@ ACERTA = [
 INVENTOU = [
     ("Redstone", "Não existe. Nenhum mineral de verdade liga circuito nem guarda sinal. O "
      "vermelho mais parecido é o cinábrio, que é minério de mercúrio e é bem venenoso."),
-    ("Diorito não é mármore", "Muita gente acha que o bloco branco malhado é mármore. O diorito "
+    ("Diorito (diorite) não é mármore", "Muita gente acha que o bloco branco malhado é mármore. O diorito "
      "existe de verdade, mas é uma rocha magmática, prima do granito. Mármore é outra coisa: é "
      "calcário que foi apertado e esquentado lá no fundo."),
     ("A dureza do jogo não é a de Mohs", "No jogo a obsidiana é o bloco mais duro e exige "
      "picareta de diamante. Na escala de Mohs ela é 5, mais mole que o quartzo do seu quadro. O "
      "que o jogo chama de dureza é só o tempo de quebrar. A obsidiana de verdade lasca fácil, e "
      "a lasca sai afiada."),
-    ("Cobblestone", "Na vida real cobblestone não é um tipo de rocha: é o nome do "
-     "paralelepípedo, a pedra cortada em bloco para calçar rua."),
+    ("Pedregulho (cobblestone)", "O nome em inglês engana. Na vida real cobblestone não é "
+     "um tipo de rocha: é o nome do paralelepípedo, a pedra cortada em bloco para calçar rua. "
+     "Qualquer pedra dura pode virar um."),
 ]
 
 def secao(foto_de):
@@ -218,7 +219,7 @@ QUIZ = [
          d="Nenhum mineral de verdade liga circuito. O vermelho mais parecido é o cinábrio, que é "
            "minério de mercúrio e é bem venenoso."),
 
-    dict(t="A pedra profunda só aparece bem lá no fundo. Por que isso faz sentido na vida real?",
+    dict(t="A ardosiabissal só aparece bem lá no fundo. Por que isso faz sentido na vida real?",
          o=[("Porque quanto mais fundo, mais antiga e mais apertada é a rocha", True),
             ("Porque lá embaixo é mais escuro", False),
             ("Porque o fundo é mais quente", False),
@@ -240,17 +241,19 @@ QUIZ = [
          d="Mármore é outra coisa: é calcário que foi apertado e esquentado lá no fundo. O "
            "diorito nasceu de magma, como o granito."),
 
-    dict(t="Na vida real, cobblestone é o nome de quê?",
+    dict(t="Em português esse bloco se chama pedregulho; em inglês, cobblestone. Na vida real, cobblestone é o nome de quê?",
          o=[("Paralelepípedo, a pedra cortada para calçar rua", True),
             ("Um tipo de granito", False),
             ("Uma rocha do fundo do mar", False),
             ("Um minério de ferro", False)],
          d="Não é um tipo de rocha: é o formato. Qualquer pedra dura pode virar cobblestone."),
 
-    dict(t="O nome deepslate vem de slate. O que é slate em português?",
+    dict(t="Em inglês, o bloco do fundo do mundo se chama deepslate: deep de fundo, mais "
+           "slate. Que pedra é slate?",
          o=[("Ardósia", True), ("Basalto", False), ("Mármore", False), ("Calcita", False)],
-         d="A ardósia do seu quadro. É aquela pedra escura que se abre em placas lisas, a mesma "
-           "que já foi usada como lousa de escola."),
+         d="É a pedra escura do seu quadro que se abre em placas lisas, a mesma que já foi "
+           "lousa de escola. O nome em português, ardosiabissal, diz a mesma coisa: a Mojang "
+           "escolheu esse nome de propósito, para o bloco dizer que pedra ele é."),
 ]
 
 

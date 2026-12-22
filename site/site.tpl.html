@@ -15,13 +15,18 @@
     <!--@LOGO@-->
     Caçador de Pedras
   </div>
-  <nav class="menu">
-    <button class="mb on" data-sec="home">Início</button>
-    <button class="mb" data-sec="nascem">Como nascem</button>
-    <button class="mb" data-sec="pedras">As 30 pedras</button>
-    <button class="mb" data-sec="mine">No Minecraft</button>
-    <button class="mb" data-sec="jogo">Jogo</button>
-  </nav>
+  <div class="mnav">
+    <button class="mnavb" id="mnavb" aria-expanded="false" aria-controls="menu">
+      <span id="mnavt">Início</span>
+    </button>
+    <nav class="menu" id="menu">
+      <button class="mb on" data-sec="home">Início</button>
+      <button class="mb" data-sec="nascem">Como nascem</button>
+      <button class="mb" data-sec="pedras">As 30 pedras</button>
+      <button class="mb" data-sec="mine">No Minecraft</button>
+      <button class="mb" data-sec="jogo">Jogo</button>
+    </nav>
+  </div>
   <div class="letra">
     <span>letra</span>
     <button class="lb" id="lmenos" title="Diminuir a letra" aria-label="Diminuir a letra">A&minus;</button>

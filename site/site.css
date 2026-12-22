@@ -1,6 +1,6 @@
 :root{
   --creme:#F8F4EA; --papel:#FFFDF8; --tinta:#241F1A; --cinza:#4A4238; --fraco:#7A7066;
-  --borda:#E2DACB; --e:1; --verde:#1F7A5E; --laranja:#C94A14; --ocre:#A8761A; --azul:#3C50A0;
+  --borda:#E2DACB; --u:1; --m:1; --e:calc(var(--u) * var(--m)); --verde:#1F7A5E; --laranja:#C94A14; --ocre:#A8761A; --azul:#3C50A0;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -21,6 +21,10 @@ button{cursor:pointer}
 .mb{background:transparent;border:2.5px solid transparent;border-radius:11px;padding:7px 15px;font-size:calc(18px * var(--e));color:var(--cinza)}
 .mb:hover{background:#EFE9DC}
 .mb.on{background:var(--verde);color:#fff;border-color:var(--tinta)}
+/* No computador o <details> nao aparece: os botoes ficam soltos na barra,
+   como sempre. Ele so vira menu suspenso no celular, la embaixo. */
+.mnav{display:contents}
+.mnavb{display:none}
 
 main{max-width:1120px;margin:0 auto;padding:30px 22px 90px}
 .sec{display:none}
@@ -307,15 +311,40 @@ img.mini{width:126px;height:126px;object-fit:cover;border-radius:15px;
   font-size:calc(17px * var(--e));line-height:1.55;color:var(--cinza)}
 .mclist b{color:var(--tinta)}
 @media (max-width:620px){
-  /* topo compacto no celular: marca e "letra" na mesma linha,
-     o menu numa linha propria, com botoes menores */
+  /* No celular a letra comeca um pouco menor, porque a tela e estreita.
+     Os botoes A- e A+ continuam funcionando a partir daqui. */
+  :root{--m:.9}
+
+  /* topo compacto: marca e "letra" na mesma linha, e o menu vira suspenso */
   .top{gap:8px;row-gap:9px;padding:9px 14px}
   .brand{font-size:calc(19.5px * var(--e));gap:8px}
   .logo{width:26px;height:26px}
   .letra{order:2;margin-left:auto}
-  .menu{order:3;width:100%;margin-left:0;gap:5px;justify-content:center}
-  .mb{padding:5px 11px;font-size:calc(15px * var(--e));border-width:2px;border-radius:9px}
   main{padding:20px 16px 70px}
+
+  .mnav{display:block;order:3;width:100%;position:relative}
+  .mnavb{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    width:100%;background:var(--verde);color:#fff;
+    border:2.5px solid var(--tinta);border-radius:11px;
+    padding:8px 14px;font-family:"Baloo 2",Verdana,sans-serif;font-weight:800;
+    font-size:calc(16.5px * var(--e));cursor:pointer;text-align:left}
+  /* a setinha, desenhada em css, que vira de ponta-cabeca quando o menu abre */
+  .mnavb::after{content:"";width:9px;height:9px;flex:0 0 auto;
+    border-right:2.5px solid #fff;border-bottom:2.5px solid #fff;
+    transform:rotate(45deg) translate(-2px,-2px);transition:transform .15s}
+  .mnavb[aria-expanded="true"]::after{transform:rotate(-135deg) translate(-2px,-2px)}
+  .mnavb[aria-expanded="true"]{border-bottom-left-radius:0;border-bottom-right-radius:0}
+
+  /* fechado o menu nao existe na tela; so aparece com a classe "aberto" */
+  .menu{display:none;position:absolute;left:0;right:0;top:100%;z-index:50;
+    flex-direction:column;gap:0;margin:0;
+    background:var(--papel);border:2.5px solid var(--tinta);border-top:0;
+    border-radius:0 0 11px 11px;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.14)}
+  .menu.aberto{display:flex}
+  .menu .mb{border:0;border-radius:0;padding:11px 14px;text-align:left;
+    font-size:calc(16px * var(--e));border-top:2px solid var(--borda)}
+  .menu .mb:first-child{border-top:0}
+  .mb.on{background:var(--verde);color:#fff}
 
   .mcrow{flex-direction:column;gap:12px}
   .mcbloco{width:64px} .mcfoto img,.mcfoto svg{width:64px;height:64px}
